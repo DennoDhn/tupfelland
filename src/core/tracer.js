@@ -73,7 +73,7 @@ export function createTracer(parent, ch, { x = 0, y = 0, size = 300, color = '#E
     const { pts } = samples[cur];
     const t0 = performance.now(), dur = Math.max(900, pts.length * 9);
     const step = t => {
-      const f = (t - t0) / dur;
+      const f = Math.max(0, (t - t0) / dur);
       if (f > 1 || ptrs.size || done) { star.setAttribute('opacity', 0); return; }
       const [px, py] = pts[Math.floor(f * (pts.length - 1))];
       star.setAttribute('transform', `translate(${px} ${py})`);
