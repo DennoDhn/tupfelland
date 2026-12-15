@@ -85,7 +85,10 @@ html, body {
   width: 84px;
   height: 84px;
 }
-#btn-home svg { padding: 12px; }
+#btn-home svg { padding: 12px; position: absolute; inset: 0; transition: opacity .25s, transform .3s; }
+#btn-home .ico-back { opacity: 0; transform: rotate(-30deg) scale(.7); }
+#btn-home.is-back .ico-back { opacity: 1; transform: none; }
+#btn-home.is-back .ico-house { opacity: 0; transform: scale(.7); }
 
 #btn-parents {
   top: calc(18px + var(--safe-t));
@@ -228,3 +231,28 @@ body.calm .bob, body.calm .sway, body.calm .float, body.calm .breathe, body.calm
   font: 14px/1.4 system-ui, -apple-system, sans-serif; color: #5A4A68; box-shadow: 0 6px 20px rgba(74,59,92,.15);
   max-width: min(560px, 90vw); text-align: center; pointer-events: none;
 }
+
+/* ------------------------------------------------------ Panorama-Karte */
+
+.pano { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.pano-layer { position: absolute; top: 0; left: 0; height: 100%; display: block; will-change: transform; pointer-events: none; }
+.pano-layer [data-tap] { pointer-events: auto; cursor: pointer; }
+.pano-arrow {
+  position: absolute; top: 56%; width: 76px; height: 76px; margin-top: -38px;
+  border: 0; padding: 14px; border-radius: 50%;
+  background: rgba(255, 250, 242, .78);
+  box-shadow: 0 6px 18px rgba(74, 59, 92, .18);
+  transition: opacity .3s, transform .3s;
+  z-index: 3; -webkit-tap-highlight-color: transparent;
+}
+.pano-arrow svg { width: 100%; height: 100%; display: block; }
+.pano-arrow.left { left: calc(14px + var(--safe-l)); }
+.pano-arrow.right { right: calc(14px + var(--safe-r)); }
+.pano-arrow.off { opacity: 0; pointer-events: none; transform: scale(.6); }
+.pano-arrow:active { transform: scale(.9); }
+
+/* Dampf des Zahlenzugs */
+.puff { animation: puff 3s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.puff.p2 { animation-delay: -1s; } .puff.p3 { animation-delay: -2s; }
+@keyframes puff { 0% { transform: translate(0, 0) scale(.6); opacity: .9; } 100% { transform: translate(30px, -60px) scale(1.6); opacity: 0; } }
+body.calm .puff { animation: none !important; }

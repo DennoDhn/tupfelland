@@ -9,16 +9,23 @@ import { settings, update, onChange, requestPersistence } from './core/settings.
 import { season, phase } from './core/world.js';
 import { openParents } from './parents/parents.js';
 
+import { PLACES, place } from './core/registry.js';
+import { migrateV1Drawings } from './scenes/werkstatt-migrate.js';
+
 import start from './scenes/start.js';
 import map from './scenes/map.js';
-import wiese from './scenes/wiese.js';
-import teich from './scenes/teich.js';
-import malhaus from './scenes/malhaus.js';
-import garten from './scenes/garten.js';
-import buch from './scenes/buch.js';
-import haus from './scenes/haus.js';
 
-const SCENES = { start, map, wiese, teich, malhaus, garten, buch, haus };
+// Start und Karte sind sofort da; alle Orte werden erst beim Betreten geladen
+// (schneller Start, weniger Speicher). Offline kommen sie aus dem Cache des Service Workers.
+const SCENES = { start, map };
+async function loadScene(name) {
+  if (SCENES[name]) return SCENES[name];
+  const p = place(name);
+  if (!p) throw new Error('Unbekannter Ort: ' + name);
+  const mod = await p.load();
+  SCENES[name] = mod.default;
+  return mod.default;
+}
 
 const stage = document.getElementById('stage');
 const btnHome = document.getElementById('btn-home');
@@ -31,6 +38,7 @@ const app = {
   playMs: 0,
   locked: false,     // Schlafenszeit erreicht
   idleTimers: [],
+  back: null,        // Zurück-Funktion der aktuellen Szene (sonst: Karte)
 };
 
 /* ------------------------------------------------------------ Audio */
@@ -80,6 +88,12 @@ function makeApi(name, data) {
     idle: setIdle,
     settings,
     update,
+    /** Der runde Knopf oben links wird zum Zurück-Knopf (null = wieder zur Karte). */
+    setBack(fn) {
+      app.back = fn || null;
+      btnHome.classList.toggle('is-back', !!fn);
+      btnHome.setAttribute('aria-label', fn ? 'Zurück' : 'Zurück zur Karte');
+    },
   };
 }
 
@@ -87,6 +101,8 @@ function mount(name, data) {
   const def = SCENES[name];
   stage.innerHTML = '';
   clearIdle();
+  app.back = null;
+  btnHome.classList.remove('is-back');
   const inst = def.mount(stage, makeApi(name, data));
   app.current = { name, inst, data };
   btnHome.hidden = name === 'map' || name === 'start' || app.locked;
@@ -102,11 +118,18 @@ function mount(name, data) {
 async function go(name, { x, y, data } = {}) {
   if (app.busy) return;
   if (app.locked && name !== 'haus') return;
-  if (name !== 'map' && name !== 'start' && name !== 'haus' && settings().places[name] === false) return;
+  if (name !== 'map' && name !== 'start' && !place(name)?.always && settings().places[name] === false) return;
   app.busy = true;
   stopVoice();
   sfx('whoosh', { wet: 0.3 });
-  await cover(x, y);
+  try {
+    await Promise.all([cover(x, y), loadScene(name)]);
+  } catch (e) {
+    console.error(e);
+    uncover();
+    app.busy = false;
+    return;
+  }
   try {
     app.current?.inst?.unmount?.();
   } catch (e) { console.error(e); }
@@ -180,8 +203,10 @@ document.addEventListener('touchmove', e => {
 
 btnHome.addEventListener('pointerdown', e => {
   e.stopPropagation();
+  if (app.busy) return;
   const r = btnHome.getBoundingClientRect();
   sfx('pop', { f: 520 });
+  if (app.back) { const fn = app.back; fn(); return; }
   go('map', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
 });
 
@@ -253,6 +278,7 @@ setInterval(() => {
 /* ------------------------------------------------------------ Start */
 
 installDefs();
+migrateV1Drawings().catch(() => {});
 initFx(document.getElementById('fx'), document.getElementById('curtain'));
 applyAudioSettings();
 requestPersistence();
@@ -265,5 +291,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // Für automatisierte Tests
-window.__tupfelland = { go, app, settings };
+window.__tupfelland = { go, app, settings, places: PLACES.map(p => p.id) };
 export { go, stopMusic, stopAmbience };
