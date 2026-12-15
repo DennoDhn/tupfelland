@@ -106,6 +106,7 @@ function star(c, r) {
 
 /** Funkeln an einer Bildschirmposition (CSS-Pixel). */
 export function burst(x, y, { kind = 'sparkle', n = 14, colors, spread = 1 } = {}) {
+  if (kind === 'star') { kind = 'sparkle'; colors = colors || ['#FFE27A', '#FFF3B0', '#FFFFFF', '#F7C46A']; }
   const count = Math.round(n * (F.calm ? 0.5 : 1));
   for (let i = 0; i < count; i++) {
     const a = Math.random() * TAU, sp = (80 + Math.random() * 220) * spread;
