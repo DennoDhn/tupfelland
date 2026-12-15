@@ -10,7 +10,6 @@ import { season, phase } from './core/world.js';
 import { openParents } from './parents/parents.js';
 
 import { PLACES, place } from './core/registry.js';
-import { migrateV1Drawings } from './scenes/werkstatt-migrate.js';
 
 import start from './scenes/start.js';
 import map from './scenes/map.js';
@@ -278,7 +277,6 @@ setInterval(() => {
 /* ------------------------------------------------------------ Start */
 
 installDefs();
-migrateV1Drawings().catch(() => {});
 initFx(document.getElementById('fx'), document.getElementById('curtain'));
 applyAudioSettings();
 requestPersistence();
