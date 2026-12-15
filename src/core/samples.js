@@ -165,3 +165,47 @@ export function playHit(key, opts = {}) {
 
 /** Alle Instrumente mit Aufnahmen (für Elternbereich/Tests). */
 export const SAMPLED = Object.keys(SAMPLE_MAP);
+
+/**
+ * Handpan – es gibt keine freie Aufnahme, daher Modalsynthese nach dem Vorbild echter Instrumente:
+ * jedes Tonfeld klingt mit Grundton, Oktave und Duodezime (Quinte über der Oktave), die
+ * unterschiedlich schnell ausklingen; dazu ein weicher Anschlag mit dem Handballen.
+ */
+export function playHandpan(midi, opts = {}) {
+  if (!A.ctx) return;
+  const { v = 0.8, pan = 0, bus = 'sfx', wet = 0.35 } = opts;
+  const ctx = A.ctx;
+  const t = ctx.currentTime + 0.002;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const out = dest(bus, pan, wet);
+  out.gain.value = v * v * 0.8;
+  const partials = [
+    [1, 1.0, 3.2], [1.003, 0.35, 2.6],   // Grundton + leichte Schwebung
+    [2, 0.42, 1.9], [3, 0.2, 1.1], [4.2, 0.05, 0.4],
+  ];
+  for (const [ratio, amp, dec] of partials) {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f * ratio;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp * 0.5, t + 0.006 + (ratio > 2 ? 0 : 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dec * (midi < 55 ? 1.25 : 1));
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + dec * 1.3 + 0.1);
+  }
+  // Anschlag: kurzes, gefiltertes Rauschen
+  if (A.noise) {
+    const s = ctx.createBufferSource();
+    s.buffer = A.noise;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = f * 2.2; bp.Q.value = 1.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    s.connect(bp).connect(g).connect(out);
+    s.start(t, Math.random());
+    s.stop(t + 0.06);
+  }
+}
