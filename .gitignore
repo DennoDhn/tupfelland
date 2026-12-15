@@ -4,3 +4,4 @@ voices/
 *.onnx.json
 .DS_Store
 test-results/
+tupfelland.zip
