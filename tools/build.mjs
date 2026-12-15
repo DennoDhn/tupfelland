@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const INCLUDE = ['index.html', 'manifest.webmanifest', 'styles', 'src', 'audio/voice', 'icons'];
+const INCLUDE = ['index.html', 'manifest.webmanifest', 'styles', 'src', 'audio/voice', 'audio/inst', 'icons'];
 const files = [];
 const walk = p => {
   const full = join(ROOT, p);

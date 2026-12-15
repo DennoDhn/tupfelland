@@ -4,7 +4,6 @@ name: Prüfen und veröffentlichen
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -14,23 +13,29 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]   # webkit = die Engine von Safari auf dem iPad
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Offline-Liste (sw.js) ist aktuell
         run: npm run check
-      - name: End-to-End-Test (3 iPad-Formate)
+      - name: End-to-End-Test (3 iPad-Formate, ${{ matrix.browser }})
         run: npm test
+        env:
+          BROWSER: ${{ matrix.browser }}
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
