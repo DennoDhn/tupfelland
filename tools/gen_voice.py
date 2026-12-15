@@ -22,6 +22,7 @@ OUT = os.path.join(ROOT, 'audio', 'voice')
 # Für Kleinkinder etwas langsamer und ruhiger als die Standardeinstellung.
 SLOW = {'length_scale': 1.06, 'noise_scale': 0.55, 'noise_w': 0.7}
 # Geschichten noch etwas gemächlicher
+SHORT = {'length_scale': 1.22, 'noise_scale': 0.5, 'noise_w': 0.6}
 STORY = {'length_scale': 1.14, 'noise_scale': 0.5, 'noise_w': 0.7}
 
 # Filterkette: Brummen weg, etwas Wärme, Zischlaute leicht gedämpft, Stille an den Rändern
@@ -64,6 +65,10 @@ def main():
             if only and key not in only:
                 continue
             params = STORY if key.startswith('buch_') or key.startswith('nacht_') else SLOW
+            # Kurze Zeilen (Einzelwörter mit Artikel, Buchstaben) etwas langsamer:
+            # sonst verschluckt die Stimme den Artikel.
+            if params is SLOW and len(text.split()) <= 3:
+                params = SHORT
             wav = os.path.join(tmp, key + '.wav')
             synth(text, args.model, params, wav)
             encode(wav, os.path.join(OUT, key + '.mp3'))

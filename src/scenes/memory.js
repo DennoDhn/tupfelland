@@ -35,7 +35,7 @@ function topics(stg) {
   return [
     { id: 'tiere', icon: thing('kuh', 100), items: fromThings(CATEGORIES.tiere) },
     { id: 'farben', icon: blob('#F39A4C'), items: n => shuffle(COLORS).slice(0, n).map(c => pair(c.id, blob(c.c), c.voice)) },
-    { id: 'formen', icon: SHAPES.stern('#F7D04A'), items: n => shuffle(Object.keys(SHAPES)).slice(0, n).map((k, i) => pair(k, SHAPES[k](COLORS[i % COLORS.length].c), 'f_' + k)) },
+    { id: 'formen', icon: SHAPES.stern('#F7D04A'), items: n => shuffle(Object.keys(SHAPES)).slice(0, n).map((k, i) => pair(k, SHAPES[k](COLORS[i % COLORS.length].c), 'form_' + k)) },
     { id: 'obst', icon: thing('apfel', 100), items: fromThings(CATEGORIES.obst) },
     { id: 'fahrzeuge', icon: thing('auto', 100), items: fromThings(CATEGORIES.fahrzeuge) },
     { id: 'instrumente', icon: instrumentThing('xylophon').draw(), items: n => shuffle(['klavier', 'xylophon', 'trommeln', 'gitarre', 'harfe', 'floete', 'geige', 'handpan']).slice(0, n).map(id => pair(id, instrumentThing(id).draw(), 'i_' + id)) },
@@ -47,7 +47,7 @@ function topics(stg) {
     },
     {
       id: 'zahlen', icon: `<g transform="translate(0 34)">${glyphText('3', { size: 68, color: '#5AA6E0', weight: 14 })}</g>`, min: 1,
-      items: n => shuffle([1, 2, 3, 4, 5, 6]).slice(0, n).map(k => pair('z' + k, numArt(k), 'z_' + k, stg >= 2 ? `<g>${dots(k)}</g>` : null)),
+      items: n => shuffle([1, 2, 3, 4, 5, 6]).slice(0, n).map(k => pair('z' + k, numArt(k), 'n_' + k, stg >= 2 ? `<g>${dots(k)}</g>` : null)),
     },
   ].filter(t => (t.min || 0) <= stg);
 }

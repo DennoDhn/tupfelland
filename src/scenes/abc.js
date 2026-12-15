@@ -32,7 +32,7 @@ export default {
   theme: () => 'orchard',
   amb: 'meadow',
   indoor: false,
-  preload: ['abc_intro', 'abc_wo', 'abc_klein', 'abc_toll'],
+  preload: ['abc_intro', 'abc_toll'],
   mount(root, api) {
     const stg = stageIndex('abc');
     const band = level('abc');
@@ -205,14 +205,14 @@ export default {
       fillTree();
       quest.target = pick(shown);
       fruitsG.querySelectorAll('.fruit').forEach(el => wiggle(el, 4, 500));
-      await sayChain(upper ? ['abc_wo', 'ln_' + key(quest.target)] : ['abc_klein', 'ln_' + key(quest.target)]);
+      await sayChain([(upper ? 'abcwo_' : 'abcklein_') + key(quest.target)]);
     }
 
     fillTree();
     const t0 = setTimeout(() => api.say('abc_intro'), 600);
     const stopIdle = api.idle(() => {
       const fs = [...fruitsG.querySelectorAll('.fruit')];
-      if (quest) { const f = fs.find(x => x.dataset.c === quest.target); if (f) { wiggle(f, 8, 700); sayChain([quest.upper ? 'abc_wo' : 'abc_klein', 'ln_' + key(quest.target)]); } }
+      if (quest) { const f = fs.find(x => x.dataset.c === quest.target); if (f) { wiggle(f, 8, 700); sayChain([(quest.upper ? 'abcwo_' : 'abcklein_') + key(quest.target)]); } }
       else if (tracer && !tracer.done) tracer.demo();
       else if (fs.length) wiggle(pick(fs), 6, 700);
     }, 10000);

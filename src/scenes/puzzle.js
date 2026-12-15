@@ -275,7 +275,7 @@ export default {
       let list;
       if (set === 'formen') {
         const keys = shuffle(Object.keys(SHAPES)).slice(0, n);
-        list = keys.map((k, i) => ({ art: SHAPES[k](COLORS[i % COLORS.length].c), hole: SHAPES[k]('#5A3B30'), voice: 'f_' + k, size: 1.0 }));
+        list = keys.map((k, i) => ({ art: SHAPES[k](COLORS[i % COLORS.length].c), hole: SHAPES[k]('#5A3B30'), voice: 'form_' + k, size: 1.0 }));
       } else {
         list = shuffle(SHADOW_SETS[set]).slice(0, n).map(id => ({ art: thing(id, 100), hole: null, voice: THINGS[id].voice, size: 1.0 }));
       }
