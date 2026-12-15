@@ -259,7 +259,9 @@ requestPersistence();
 mount('start');
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (_) { /* z. B. in eingebetteten Vorschauen */ }
+  });
 }
 
 // Für automatisierte Tests

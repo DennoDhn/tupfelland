@@ -54,5 +54,5 @@ export function resetAll() {
 
 /** Bittet den Browser, die Daten nicht automatisch zu löschen (wo unterstützt). */
 export function requestPersistence() {
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
 }

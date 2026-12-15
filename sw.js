@@ -1,7 +1,7 @@
 // AUTOMATISCH ERZEUGT von tools/build.mjs – nicht von Hand bearbeiten.
 // Offline-Strategie: Beim Installieren wird alles Nötige in den Cache gelegt
-// (ca. 1580 KB). Danach kommt alles aus dem Cache – schnell und ohne Internet.
-const CACHE = 'tupfelland-38a975ffc3';
+// (ca. 1581 KB). Danach kommt alles aus dem Cache – schnell und ohne Internet.
+const CACHE = 'tupfelland-ad8c6b6901';
 const ASSETS = [
  "./",
  "index.html",

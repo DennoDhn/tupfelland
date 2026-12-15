@@ -146,7 +146,11 @@ function panel() {
   if (unlockBtn) unlockBtn.onclick = () => { ctx?.onUnlock?.(); close(); };
 
   const off = root.querySelector('[data-offline]');
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) off.textContent = 'Ja – Tupfelland funktioniert ohne Internet.';
-  else if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => { off.textContent = 'Ja (nach dem nächsten Öffnen vollständig).'; }).catch(() => {});
-  else off.textContent = 'Dieser Browser unterstützt keinen Offline-Modus.';
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) off.textContent = 'Ja – Tupfelland funktioniert ohne Internet.';
+    else if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => { off.textContent = 'Ja (nach dem nächsten Öffnen vollständig).'; }).catch(() => {});
+    else off.textContent = 'Dieser Browser unterstützt keinen Offline-Modus.';
+  } catch (_) {
+    off.textContent = 'In dieser Vorschau nicht verfügbar.';
+  }
 }
