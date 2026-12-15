@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="g-tupf" cx=".38" cy=".3" r=".8">
+  <stop offset="0" stop-color="#FFD9C2"/><stop offset=".5" stop-color="#FBAA8C"/><stop offset="1" stop-color="#EC7F6C"/>
+</radialGradient>
+<linearGradient id="g-shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#4A3B5C" stop-opacity="0"/><stop offset="1" stop-color="#4A3B5C" stop-opacity=".16"/>
+</linearGradient>
+<radialGradient id="g-glow">
+  <stop offset="0" stop-color="#FFF7C2" stop-opacity=".95"/><stop offset=".4" stop-color="#FFE98A" stop-opacity=".45"/><stop offset="1" stop-color="#FFE98A" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="g-softwhite">
+  <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="g-sun" cx=".42" cy=".4">
+  <stop offset="0" stop-color="#FFF8D6"/><stop offset=".6" stop-color="#FFE07A"/><stop offset="1" stop-color="#F9C656"/>
+</radialGradient>
+<radialGradient id="g-moon" cx=".4" cy=".38">
+  <stop offset="0" stop-color="#FFFDF2"/><stop offset="1" stop-color="#F2E6C4"/>
+</radialGradient>
+<linearGradient id="g-water" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#9ED6E0"/><stop offset="1" stop-color="#5FA7B8"/>
+</linearGradient>
+<linearGradient id="g-water-night" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#4E5E8C"/><stop offset="1" stop-color="#2E3866"/>
+</linearGradient>
+<linearGradient id="g-ice" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#E4F3F8"/><stop offset="1" stop-color="#B7DCE8"/>
+</linearGradient>
+<linearGradient id="g-wood" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#9C6A4E"/><stop offset="1" stop-color="#7D5240"/>
+</linearGradient>
+<pattern id="p-dots" width="38" height="38" patternUnits="userSpaceOnUse">
+  <circle cx="9" cy="9" r="3.2" fill="#fff" opacity=".22"/><circle cx="28" cy="27" r="2.4" fill="#fff" opacity=".16"/>
+</pattern>
+<pattern id="p-dots-dark" width="44" height="44" patternUnits="userSpaceOnUse">
+  <circle cx="10" cy="12" r="3.4" fill="#2F4A3A" opacity=".10"/><circle cx="32" cy="32" r="2.6" fill="#2F4A3A" opacity=".08"/>
+</pattern>
+
+<linearGradient id="bgi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F2"/><stop offset=".62" stop-color="#FCEBD9"/><stop offset="1" stop-color="#FBE3CC"/></linearGradient></defs>
+<rect width="512" height="512"  fill="url(#bgi)"/>
+<path d="M-20 400Q130 340 260 380T540 370V540H-20Z" fill="#9CCB8E"/>
+<path d="M-20 400Q130 340 260 380T540 370V540H-20Z" fill="url(#p-dots)"/>
+<circle cx="400" cy="112" r="44" fill="#FFE07A" opacity=".95"/>
+<g transform="translate(256 392) scale(1.55)"><g class="tupf">
+    <ellipse cx="0" cy="0" rx="52" ry="10.4" fill="#4A3B5C" opacity="0.14"/>
+    <g class="tupf-body">
+      <g class="tupf-sprout">
+        <path d="M0 -128C-2 -138 -1 -146 3 -152" stroke="#5E9B62" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M2 -150C-14 -170 -44 -170 -52 -152C-36 -142 -14 -140 2 -150Z" fill="#7DBB76" />
+        <path d="M4 -150C14 -168 38 -170 44 -156C32 -146 16 -144 4 -150Z" fill="#9CCF8A" />
+        <path d="M-2 -151C-16 -156 -30 -157 -42 -153" stroke="#5E9B62" stroke-width="2" fill="none" opacity=".6"/>
+      </g>
+      <g class="tupf-arm-l"><ellipse cx="-60" cy="-46" rx="13" ry="17" fill="#F49A80" transform="rotate(25 -60 -46)"/></g>
+      <g class="tupf-arm-r"><ellipse cx="60" cy="-46" rx="13" ry="17" fill="#F49A80" transform="rotate(-25 60 -46)"/></g>
+      <ellipse cx="-24" cy="-4" rx="17" ry="9" fill="#E07A66" /><ellipse cx="24" cy="-4" rx="17" ry="9" fill="#E07A66" />
+      <path d="M0 -132C42 -132 64 -86 64 -50C64 -16 36 0 0 0C-36 0 -64 -16 -64 -50C-64 -86 -42 -132 0 -132Z" fill="url(#g-tupf)"/>
+      <circle cx="38" cy="-30" r="8.5" fill="#FFF4E2" opacity=".8"/><circle cx="48" cy="-60" r="5" fill="#FFF4E2" opacity=".75"/>
+      <circle cx="-44" cy="-28" r="6.5" fill="#FFF4E2" opacity=".75"/><circle cx="-34" cy="-112" r="4.5" fill="#FFF4E2" opacity=".7"/>
+      <circle cx="28" cy="-114" r="6" fill="#FFF4E2" opacity=".75"/><circle cx="-50" cy="-62" r="3.5" fill="#FFF4E2" opacity=".7"/>
+      <ellipse cx="-28" cy="-98" rx="13" ry="22" transform="rotate(-25 -28 -98)" fill="#fff" opacity="0.55"/>
+      <g class="tupf-eyes"><g class="eye" data-cx="-19" data-cy="-74"><ellipse cx="-19" cy="-74" rx="9.5" ry="11.2" fill="#4A3B5C"/><circle cx="-16" cy="-78" r="3.8" fill="#fff"/><circle cx="-21.8" cy="-70" r="1.5" fill="#fff" opacity=".7"/></g><g class="eye" data-cx="19" data-cy="-74"><ellipse cx="19" cy="-74" rx="9.5" ry="11.2" fill="#4A3B5C"/><circle cx="22" cy="-78" r="3.8" fill="#fff"/><circle cx="16.2" cy="-70" r="1.5" fill="#fff" opacity=".7"/></g></g>
+      <ellipse cx="-36" cy="-55" rx="10" ry="6.2" fill="#E8586A" opacity=".5"/><ellipse cx="36" cy="-55" rx="10" ry="6.2" fill="#E8586A" opacity=".5"/>
+      <path d="M-9 -54Q0 -43 9 -54Q0 -49 -9 -54Z" fill="#4A3B5C" stroke="#4A3B5C" stroke-width="3" stroke-linejoin="round"/>
+      
+    </g>
+  </g></g>
+</svg>
