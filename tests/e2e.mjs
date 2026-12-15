@@ -164,7 +164,7 @@ async function run(viewport, label) {
       check(n === 4, `Puzzle: 4 Teile (${n})`);
       // erstes Teil ziehen, die übrigen antippen (Tippen legt ein Teil an seinen Platz)
       for (let i = 0; i < n + 4 && await page.locator('.piece:not(.done)').count(); i++) {
-        const b = await page.locator('.piece:not(.done)').first().boundingBox();
+        const b = await page.locator('.piece:not(.done) path').first().boundingBox();
         await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
         if (i === 0) await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2 - 20, { steps: 5 });
         await page.mouse.up(); await page.waitForTimeout(450);

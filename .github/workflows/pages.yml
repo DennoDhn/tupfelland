@@ -1,5 +1,5 @@
 # Prüft Tupfelland bei jedem Push und veröffentlicht es danach auf GitHub Pages.
-# Einmalig nötig: Repository → Settings → Pages → Source: „GitHub Actions“.
+# Veröffentlicht wird über GitHub Pages (siehe deploy-Job unten).
 name: Prüfen und veröffentlichen
 
 on:
@@ -37,8 +37,11 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
 
+  # Optional: Veröffentlichen per GitHub Actions. Derzeit veröffentlicht GitHub Pages direkt
+  # aus dem Branch main („Deploy from a branch“) – dann wird dieser Schritt übersprungen.
+  # Wer auf „GitHub Actions“ umstellt, legt die Repository-Variable PAGES_VIA_ACTIONS=true an.
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: vars.PAGES_VIA_ACTIONS == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     environment:

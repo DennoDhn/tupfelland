@@ -1,112 +1,137 @@
 # Tupfelland
 
-**Eine ruhige, liebevoll gestaltete Entdeckungswelt für Kinder ab etwa zwei Jahren, gemacht für das iPad.**
+**Eine ruhige, liebevoll gestaltete Entdeckungswelt für Kinder von etwa zwei bis sechs Jahren, gemacht für das iPad.**
 
 Ohne Werbung, ohne Käufe, ohne Konto, ohne Tracking. Läuft nach dem ersten Laden komplett offline.
 
 ![Die Karte von Tupfelland im Sommer](docs/img/karte-sommer.jpg)
 
-Tupf ist ein kleines, rundes Wesen mit Tupfen und einem Keimblatt auf dem Kopf. Es wohnt in Tupfelland, einer Hügelwelt mit sechs Orten, die über den gepunkteten *Tupfenweg* verbunden sind. Die Welt folgt der echten Uhr und dem echten Kalender: Morgens ist das Licht warm, abends glühen die Hügel, nachts stehen Sterne am Himmel. Im Frühling fliegen Blüten, im Herbst färben sich die Bäume, im Winter liegt Schnee und auf der Karte steht ein Schneemann.
+Tupf ist ein kleines, rundes Wesen mit Tupfen und einem Keimblatt auf dem Kopf. Es wohnt in Tupfelland, einer Hügelwelt, die man auf einer breiten Panoramakarte mit dem Finger verschiebt. Der gepunktete *Tupfenweg* verbindet drei Gegenden: das **Wiesental**, **Tupfs Dorf** und den **Spielhügel**. Die Welt folgt der echten Uhr und dem echten Kalender: Morgens ist das Licht warm, abends glühen die Hügel, nachts stehen Sterne am Himmel. Im Winter liegt Schnee, und auf der Karte steht ein Schneemann.
 
-## Die sechs Orte
+**Version 2.0** baut die ursprünglich sechs Orte zu elf aus und fügt ein mitwachsendes Stufensystem hinzu. Alle Orte aus Version 1 sind erhalten; nur das Malhaus ist in der größeren Kreativwerkstatt aufgegangen, und gemalte Bilder werden dabei übernommen.
+
+![Der Spielhügel auf der Karte](docs/img/karte-huegel.jpg)
+
+## Die Orte
+
+### Wiesental und Dorf (seit Version 1)
 
 | | |
 |---|---|
-| ![Versteckwiese](docs/img/versteckwiese.jpg) | **Versteckwiese** – Hinter Büschen, Heuhaufen und Steinen verstecken sich Tiere. Antippen, und sie schauen heraus und machen ihr Geräusch. Nachts sind andere Tiere wach (Eule, Igel, Katze, Maus). *Gegenstandspermanenz, Tiernamen, Tierlaute.* |
-| ![Froschteich](docs/img/froschteich.jpg) | **Froschteich** – Fünf Frösche, groß bis klein, singen jeweils einen eigenen Ton. Die großen singen tief, die kleinen hoch. Manchmal singt ein Frosch eine kleine Melodie vor. Außerdem gibt es eine Libelle und eine Entenfamilie. *Größe ↔ Tonhöhe, Rufen und Antworten.* |
-| ![Malhaus](docs/img/malhaus.jpg) | **Malhaus** – Eine Farbe antippen, dann eine Fläche im Bild: Sie füllt sich mit einer weichen Welle, und die Farbe wird gesagt („Rot, wie eine Erdbeere“). Sechs Bilder und ein freies Blatt zum Malen mit dem Finger. Bilder bleiben gespeichert. *Farbnamen, Ursache und Wirkung, Kreativität.* |
-| ![Obstgarten](docs/img/obstgarten.jpg) | **Obstgarten** – Früchte vom Baum in den passenden Korb ziehen (oder antippen und dann den Korb antippen). Beim Einsortieren wird mitgezählt. Landet eine Frucht im falschen Korb, hüpft sie freundlich wieder heraus. Die Schwierigkeit wächst langsam von 2 auf 4 Sorten. *Sortieren, Zählen bis 5, Feinmotorik.* |
-| ![Bilderbuch](docs/img/bilderbuch.jpg) | **Bilderbuch** – „Tupf und der kleine Stern“: eine kurze Gutenachtgeschichte über acht Seiten. Sie wird vorgelesen, und auf jeder Seite lässt sich etwas antippen. *Sprache, Erzählstruktur, Vorfreude.* |
-| ![Häuschen](docs/img/haeuschen.jpg) | **Tupfs Häuschen** – Sterne am Fenster zählen, die Lampe an- und ausschalten und Tupf ins Bett bringen. Mit dem Abendritual wird das Spielen auf Wunsch sanft beendet. *Ritual, Zählen, Ruhe.* |
+| ![Versteckwiese](docs/img/versteckwiese.jpg) | **Versteckwiese**: Hinter Büschen, Heuhaufen und Steinen verstecken sich Tiere. Antippen, und sie schauen heraus und machen ihr Geräusch. Nachts sind andere Tiere wach. *Objektpermanenz, Tiernamen, Tierlaute.* |
+| ![Froschteich](docs/img/froschteich.jpg) | **Froschteich**: Fünf Frösche, groß bis klein, singen je einen eigenen Ton: die großen tief, die kleinen hoch. *Größe ↔ Tonhöhe, Rufen und Antworten.* |
+| ![Obstgarten](docs/img/obstgarten.jpg) | **Obstgarten**: Früchte vom Baum in den passenden Korb ziehen oder antippen. Beim Einsortieren wird mitgezählt. Die Zahl der Sorten wächst mit der Stufe von 2 auf 4. *Sortieren, Zählen, Feinmotorik.* |
+| ![Bilderbuch](docs/img/bilderbuch.jpg) | **Bilderbuch**: „Tupf und der kleine Stern“, eine vorgelesene Gutenachtgeschichte über acht Seiten. *Sprache, Erzählstruktur.* |
+| ![Häuschen](docs/img/haeuschen.jpg) | **Tupfs Häuschen**: Sterne zählen, die Lampe schalten und Tupf ins Bett bringen. Mit diesem Abendritual endet auf Wunsch die Spielzeit. *Ritual, Ruhe.* |
 
-![Die Karte im Winter](docs/img/karte-winter.jpg)
+### Neu in Version 2
+
+| | |
+|---|---|
+| ![Musikpavillon](docs/img/musik-hub.jpg) | **Musikpavillon**: zwölf Instrumente, nämlich Klavier, Xylophon, Glockenspiel, Trommeln, Bongos, Gitarre, Harfe, Flöte, Orgel, Geige, Handpan und Kalimba. Sie klingen nach **echten Aufnahmen** (CC0-Bibliotheken) und lassen sich mit mehreren Fingern gleichzeitig und durch Gleiten über die Tasten spielen. Die Tasten sind in Tonhöhenfarben eingefärbt (C rot … H violett). Mit **Zaubermusik** spielt jeder Tipp den nächsten Ton eines bekannten Kinderlieds. Tippt das Kind Tupf an, spielt Tupf eine kurze Melodie oder einen Rhythmus vor, und ein Stern zeigt, wo man nachspielen kann. |
+| ![Klavier](docs/img/musik-klavier.jpg) | Die Gitarre hat Akkordknöpfe (C, F, G, a). Die Geige wird mit einem Bogen gestrichen, und die Lautstärke folgt der Strichgeschwindigkeit. Die Handpan klingt nach einer D-Moll-Tonleiter, in der nichts schief klingt. |
+| ![Kreativwerkstatt](docs/img/werkstatt.jpg) | **Kreativwerkstatt** (ersetzt das Malhaus): Fingerfarbe, Wachsmalstift, Buntstift, Wasserfarbe, Regenbogenpinsel, Glitzerzauber, 14 eigene Stempelmotive, Farbeimer und Radiergummi, dazu Rückgängig und Wiederholen. Es gibt sechs Hintergründe (z. B. Kraftpapier, Himmel, Tafel) und Ausmalbilder, deren Linien der Farbeimer respektiert. Jedes Bild wird **automatisch lokal gespeichert** und landet in einer eigenen Galerie. Die Zahl der Werkzeuge wächst mit der Stufe. Gemalt wird auf einem Canvas mit Apple-Pencil-Druck und zusammengefassten Zwischenpunkten (*coalesced events*) für eine geringe Verzögerung. |
+| ![Puzzlehaus](docs/img/puzzle-auswahl.jpg) | **Puzzlehaus**: acht eigene Bilder (Wiese, Zug, Meer, Weltall, Tupf, Zoo, Bauernhof, Garten) als Puzzle mit 2, 4, 6, 9 oder 12 Teilen, dazu Schattenpuzzles (Tiere, Dinge) und ein Formenpuzzle. |
+| ![Puzzle](docs/img/puzzle.jpg) | Die Teile liegen frei neben dem Brett. Sie rasten großzügig ein, und **einfaches Antippen legt ein Teil an seinen Platz**, für Kinder, denen das Ziehen noch schwerfällt. Ein blasses Vorschaubild hilft am Anfang und verschwindet mit den Stufen. Ist das Puzzle fertig, **wird das Bild lebendig**: Die Kuh wackelt, der Zug fährt, der Wal bläst eine Fontäne. |
+| ![Memory](docs/img/memory.jpg) | **Memory-Zelt**: zehn Themen, nämlich Tiere, Farben, Formen, Obst und Gemüse, Fahrzeuge, Instrumente, Dinge, **Klänge** (Paare nach Gehör), Buchstaben und Zahlen, mit 2 bis 8 Paaren. Für die Jüngsten gibt es zuerst **„Finde das Gleiche“** mit offen liegenden Karten. Später werden die Karten verdeckt, und es kommen Paare wie Groß- und Kleinbuchstabe oder Ziffer und Punktmenge dazu. Es gibt keine Zeit und keine Züge. |
+| ![Buchstabenbaum](docs/img/abc.jpg) | **Buchstabenbaum**: A–Z sowie auf Wunsch Ä, Ö, Ü und ß, als Früchte an einem Baum. Antippen zeigt den Buchstaben groß mit einem Anlautbild („Be wie Ball“, wahlweise als Laut „Bö – Ball“). Später kommen Nachzeichnen mit Startpunkt und Richtungspfeil, Kleinbuchstaben und das Spiel „Wo ist das …?“ hinzu. Wird eine falsche Frucht angetippt, sagt Tupf einfach, welcher Buchstabe es ist. |
+| ![Zahlenzug](docs/img/zahlen.jpg) | **Zahlenzug**: Ein Zug fährt mit Fahrgästen ein. Das Kind tippt sie an, und jeder bekommt seine Zahl; der letzte Fahrgast nennt die Menge („Das sind drei.“, das *Kardinalprinzip*). Später kommen Einladen („Lade vier Äpfel ein.“), die passende Menge zur Ziffer finden, Vergleichen und Ziffern nachzeichnen dazu. Die Zahlen reichen je nach Stufe bis 3, 5 oder 10. |
+
+## Mitwachsende Stufen
+
+Im Elternbereich wählt man eine von vier Stufen. Die Altersangaben dienen nur als grobe Orientierung:
+
+| Stufe | etwa | Beispiele |
+|---|---|---|
+| **Entdecken** | 2–3 Jahre | 2–4 Puzzleteile, „Finde das Gleiche“, Buchstaben anschauen, Zahlen bis 3, Zaubermusik, wenige Malwerkzeuge |
+| **Verstehen** | 3–4 Jahre | verdecktes Memory, Buchstaben finden, Zahlen bis 5, Einladen |
+| **Ausprobieren** | 4–5 Jahre | 6–9 Teile, Nachzeichnen, Groß- und Kleinbuchstaben, Zuordnen von Ziffer und Menge |
+| **Lernen** | 5–6 Jahre | 9–12 Teile, 6–8 Paare, Zahlen bis 10, Vergleichen |
+
+Innerhalb einer Stufe passt sich Tupfelland **unsichtbar** an. Nach drei vollständig gespielten Runden gibt es ein wenig mehr, nach zweimaligem vorzeitigem Verlassen wieder etwas weniger. Das Kind sieht davon nichts: keine Sterne, keine Level und keine Bewertung. Gespeichert werden nur diese Zähler, also keine Zeiten und keine Fehler. Eltern können die Stufe je Bereich überschreiben oder feste Vorgaben setzen.
 
 ## Was Tupfelland bewusst *nicht* macht
 
-- Keine Punkte, Sterne zum Sammeln, Level oder Bestenlisten.
-- Kein „Falsch!“, kein Fehlerton, kein Zeitdruck. Ein Fehler ist einfach ein weiterer Versuch.
-- Keine Pflichtaufgaben, Tagesbelohnungen, Streaks oder Benachrichtigungen.
+- Keine Punkte, keine Sterne zum Sammeln, keine Level-Anzeige und keine Bestenlisten.
+- Kein „Falsch!“, kein Fehlerton und kein Zeitdruck. Ein Fehlversuch dreht Karten freundlich zurück oder benennt, was angetippt wurde.
+- Keine Pflichtaufgaben, keine Tagesbelohnungen, keine Streaks und keine Benachrichtigungen.
 - Keine Werbung, keine Käufe, keine Konten, keine Analyse und keine externen Server.
-- Kein endloses Scrollen und keine Effekte, die ständig um Aufmerksamkeit kämpfen.
+- Keine Emojis als Grafik: Alle Bilder sind eigene SVG-Zeichnungen.
 
-Die Hintergründe dazu stehen in [docs/KONZEPT.md](docs/KONZEPT.md).
+Die Hintergründe stehen in [docs/KONZEPT.md](docs/KONZEPT.md).
 
 ## Auf dem iPad benutzen
 
-1. Die veröffentlichte Adresse in **Safari** öffnen (siehe [Bereitstellung](#bereitstellung)).
+1. **https://dennodhn.github.io/tupfelland/** in **Safari** öffnen.
 2. **Teilen → „Zum Home-Bildschirm“** wählen. Danach startet Tupfelland im Vollbild wie eine App.
-3. Einmal kurz alle Orte öffnen, solange das iPad online ist. Ab dann funktioniert alles **offline**, auch im Flugmodus.
-4. Tipp für Eltern: Mit dem **Geführten Zugriff** (Einstellungen → Bedienungshilfen → Geführter Zugriff, dann dreimal die Seitentaste drücken) kann das Kind die App nicht versehentlich verlassen.
-
-**Ton:** Tupfelland spielt auch dann Ton ab, wenn der Stummschalter des iPads aktiv ist (auf aktuellen iPadOS-Versionen, die die Audio-Session-API kennen). Die Lautstärke regeln die Seitentasten und der Elternbereich.
+3. Einmal kurz online starten. Tupfelland legt dann alle Dateien (ca. 6 MB, mit Instrumentklängen und Stimme) in den Offline-Speicher. Danach funktioniert alles **auch im Flugmodus**.
+4. Tipp: Mit dem **Geführten Zugriff** (Einstellungen → Bedienungshilfen → Geführter Zugriff, dann dreimal die Seitentaste drücken) kann das Kind die App nicht versehentlich verlassen.
 
 ### Elternbereich
 
-Das kleine Zahnrad oben rechts **1,5 Sekunden gedrückt halten**. Danach erscheinen drei Zahlen als Wörter („vier – sieben – zwei“), die auf einem Ziffernfeld eingetippt werden. Kinder, die noch nicht lesen können, kommen hier nicht durch.
+Das kleine Zahnrad oben rechts **1,5 Sekunden gedrückt halten** und danach drei als Wörter geschriebene Zahlen eintippen. Einstellbar sind:
 
-Einstellbar sind:
-
-- Lautstärke für **Musik, Geräusche und Stimme**, jeweils getrennt und einzeln stummschaltbar.
-- **Spielzeit-Begrenzung** (aus, 10, 15, 20, 30 oder 45 Minuten). Danach führt Tupf ins Häuschen, sagt Gute Nacht, und die anderen Orte bleiben geschlossen, bis ein Erwachsener sie wieder freigibt.
-- Orte ein- und ausblenden.
-- Jahreszeit und Tageszeit festlegen oder automatisch wählen lassen.
-- Schwierigkeit im Obstgarten.
-- **Ruhiger Modus**: weniger Bewegung und Partikel, einfachere Übergänge.
-- Hilfe-Hinweise (sanftes Leuchten nach einer Weile ohne Berührung).
-- Gemalte Bilder löschen und alles zurücksetzen.
+- **Klang**: Musik, Geräusche und Stimme getrennt regeln und einzeln stummschalten.
+- **Spielzeit** begrenzen (10–45 Minuten). Danach geht Tupf schlafen, und die Welt bleibt ruhig, bis ein Erwachsener sie freigibt.
+- **Entwicklungsstufe** global oder je Bereich, mit einer verständlichen Anzeige, was gerade angeboten wird. Das Mitwachsen lässt sich an- und ausschalten.
+- **Bereiche** ein- und ausblenden.
+- **Feste Vorgaben**: Puzzleteile, Memory-Paare und Spielart, Zahlenraum, Groß-/Kleinbuchstaben, Ä/Ö/Ü/ß, Buchstabenname oder Laut, Obstsorten, Zaubermusik.
+- **Instrumente** einzeln an- und ausschalten.
+- **Galerie**: alle gemalten Bilder ansehen, einzeln oder alle löschen.
+- **Welt**: Jahreszeit, Tageszeit, ruhiger Modus mit weniger Bewegung und sanfte Hinweise.
+- **Daten**: das Mitwachsen neu beginnen oder alles zurücksetzen.
 
 ## Datenschutz
 
-Tupfelland speichert nur Einstellungen und gemalte Bilder, und zwar **lokal auf dem Gerät** (`localStorage`). Es gibt keine Konten, keine Cookies, keine Analyse, keine Schriftarten oder Skripte von fremden Servern und keine Netzwerkanfragen außer dem Laden der App selbst. Daten verlassen das Gerät nie.
+Tupfelland speichert Einstellungen in `localStorage` und Bilder der Kreativwerkstatt in `IndexedDB`, **nur auf dem Gerät**. Es gibt keine Konten, keine Cookies, keine Analyse, keine Schriftarten oder Skripte von fremden Servern und keine Netzwerkanfragen außer dem Laden der App selbst. Für das Mitwachsen wird nur gezählt, wie viele Runden ganz gespielt oder vorzeitig verlassen wurden.
 
 ## Technik
 
 - **Reines HTML, CSS und JavaScript** (ES-Module). Kein Framework, kein Build-Schritt, keine Laufzeit-Abhängigkeiten.
-- **Alle Bilder sind Code**: Figuren, Landschaften und Orte werden zur Laufzeit als SVG erzeugt. Das hält sie auf jedem Bildschirm scharf, und die Welt kann sich nach Jahreszeit und Tageszeit umfärben. Es gibt eigene Anordnungen für Quer- und Hochformat.
-- **Alle Musik und Geräusche sind synthetisiert** (Web Audio API): Marimba, Glockenspiel, gezupfte Saiten, Flöte und Flächenklänge, dazu Halleffekt, Ducking unter der Stimme und eigene Themen pro Ort, die alle auf einer gemeinsamen Melodie beruhen (dem *Tupfellied*).
-- **Die Sprache** besteht aus 78 vorab erzeugten, kurzen MP3-Sätzen (ca. 1,3 MB), erstellt mit [Piper](https://github.com/rhasspy/piper) und der freien Stimme *Thorsten* (CC0). Es gibt keine Sprachsynthese zur Laufzeit und keinen Cloud-Dienst. Eigene Aufnahmen können die Dateien ersetzen, siehe [docs/AUDIO.md](docs/AUDIO.md).
-- **PWA** mit Service Worker (Cache-first, versioniert über einen Inhalts-Hash), Manifest und Icons.
-- Partikel (Schnee, Blätter, Glühwürmchen, Funkeln) laufen auf einem eigenen Canvas mit begrenzter Anzahl. Animationen nutzen nur `transform` und `opacity`.
+- **Alle Bilder sind Code** (SVG), eigens gezeichnet, mit eigenen Anordnungen für Quer- und Hochformat.
+- **Musik und Geräusche** werden mit der Web Audio API synthetisiert. Die **Instrumente des Musikpavillons** nutzen kurze Aufnahmen aus zwei CC0-Bibliotheken (VCSL, VSCO 2 CE; 2 MB), die erst beim Öffnen eines Instruments geladen werden. Höchstens vier Instrumente bleiben gleichzeitig im Speicher.
+- **Stimme**: 377 vorab erzeugte MP3-Sätze (Piper, Stimme *Thorsten*, CC0). Es gibt keine Sprachsynthese zur Laufzeit. Details und Grenzen stehen in [docs/AUDIO.md](docs/AUDIO.md).
+- **PWA** mit Service Worker (Cache-first, versioniert über einen Inhalts-Hash).
 
 ```
-index.html            App-Hülle
-styles/app.css        Layout, Animationsklassen, Elternbereich
 src/main.js           Navigation, Szenenwechsel, Leerlauf-Hinweise, Spielzeit
-src/core/             audio, music, ambience, voice, fx, scene, settings, world
-src/art/              Zeichen-Kit, Figuren, Landschaft, Orte, Malvorlagen
-src/scenes/           start, map, wiese, teich, malhaus, garten, buch, haus
+src/core/             audio, samples (Instrumente), music, voice, fx, scene, settings,
+                      stages (Mitwachsen), store (Galerie), paint (Malwerkzeuge),
+                      tracer (Nachzeichnen), songs, registry (Verzeichnis der Orte)
+src/art/              Zeichen-Kit, Figuren, Landschaft, Instrumente, Stempel,
+                      Bildkatalog (things), Puzzlebilder, Malvorlagen
+src/scenes/           start, map, wiese, teich, garten, buch, haus,
+                      musik, werkstatt, puzzle, memory, abc, zahlen
 src/parents/          Elternbereich
-audio/voice/          vorgerenderte Sprachdateien (MP3)
-tools/                Dev-Server, Service-Worker-Generator, Icon- und Stimmen-Werkzeuge
-tests/e2e.mjs         End-to-End-Tests (Playwright)
+audio/voice/          Sprachdateien (MP3)    audio/inst/   Instrumentklänge (MP3)
+tools/                Server, Service-Worker-Generator, Stimmen- und Sample-Werkzeuge
+tests/e2e.mjs         End-to-End-Tests (Playwright, Chromium und WebKit)
 ```
+
+Ein neuer Ort braucht nur einen Eintrag in `src/core/registry.js`. Karte, Elternbereich und Tests lesen alle aus diesem Verzeichnis.
 
 ## Entwicklung
 
 ```bash
-npm start            # lokaler Server auf Port 8080, zeigt auch die LAN-Adresse fürs iPad
-npm run build        # sw.js neu erzeugen (nach JEDER Änderung an Dateien der App)
-npm run check        # prüft, ob sw.js aktuell ist
-npm install && npm test   # End-to-End-Tests mit Playwright/Chromium
+npm start                       # lokaler Server auf Port 8080 (zeigt auch die LAN-Adresse fürs iPad)
+npm run build                   # sw.js neu erzeugen (nach JEDER Änderung an Dateien der App)
+npm run check                   # prüft, ob sw.js aktuell ist
+npm install && npm test         # End-to-End-Tests (Chromium)
+BROWSER=webkit npm test         # dieselben Tests in WebKit (Safari-Engine)
 ```
-
-Zum Ausprobieren auf dem iPad im gleichen WLAN genügt `npm start` und die angezeigte LAN-Adresse. Service Worker und „Zum Home-Bildschirm“ mit Offline-Betrieb setzen allerdings **HTTPS** voraus. Dafür eignet sich die Bereitstellung über GitHub Pages.
 
 ## Bereitstellung
 
-Das Repository enthält einen GitHub-Actions-Workflow (`.github/workflows/pages.yml`). Er führt die Tests aus und veröffentlicht die App auf **GitHub Pages**:
+GitHub Pages veröffentlicht den Branch `main` direkt („Deploy from a branch“). Der Workflow `.github/workflows/pages.yml` prüft jeden Push in **Chromium und WebKit**. Ein optionaler Actions-Deploy ist vorbereitet und wird über die Repository-Variable `PAGES_VIA_ACTIONS=true` eingeschaltet. Es entstehen keine laufenden Kosten.
 
-1. Repository auf GitHub anlegen und den Code pushen.
-2. Unter **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen.
-3. Nach jedem Push auf `main` ist die App kurz darauf unter `https://<benutzername>.github.io/tupfelland/` erreichbar.
-
-Alle Pfade sind relativ, daher funktioniert jeder andere statische Hoster genauso. Es entstehen keine laufenden Kosten.
+Der Stand von Version 1 ist im Branch `sicherung-v1.0` gesichert.
 
 ## Qualitätssicherung
 
-Was getestet wurde und was nicht (z. B. echtes iPad und Safari), steht in [docs/QA.md](docs/QA.md).
+Was automatisch, was simuliert und was **nicht** auf einem echten Gerät geprüft wurde, steht in [docs/QA.md](docs/QA.md).
 
 ## Lizenz und Danksagung
 
-- Code, Illustrationen und Musik: eigens für dieses Projekt erstellt. Eine Lizenz ist noch nicht festgelegt. Bis dahin gilt: alle Rechte beim Inhaber des Repositorys.
-- Stimme: *Thorsten* von Thorsten Müller, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), erzeugt mit Piper (MIT).
+- Code, Illustrationen und Musik: eigens für dieses Projekt erstellt. Eine Lizenz ist noch nicht festgelegt; bis dahin liegen alle Rechte beim Inhaber des Repositorys.
+- Stimme: *Thorsten* von Thorsten Müller, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), erzeugt mit [Piper](https://github.com/rhasspy/piper) (MIT).
+- Instrumentklänge: [Versilian Community Sample Library](https://github.com/sgossner/VCSL) und [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), beide CC0. Sie wurden gekürzt, normalisiert und in MP3 umgewandelt (`tools/samples.py`).
