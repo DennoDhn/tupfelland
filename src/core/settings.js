@@ -31,6 +31,7 @@ const DEFAULTS = {
   numbersMax: 'auto',    // auto | 3 | 5 | 10
   lettersCase: 'auto',   // auto | gross | beide
   lettersExtra: false,   // Ä, Ö, Ü, ß
+  lettersMode: 'name',   // name (A wie Apfel) | laut (Aaa – Apfel)
   musicMagic: 'auto',    // auto | an | aus  (Zauber-Modus: jede Taste spielt das Lied weiter)
   instruments: Object.fromEntries(INSTRUMENTS.map(i => [i, true])),
 

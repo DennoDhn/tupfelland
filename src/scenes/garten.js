@@ -9,6 +9,7 @@ import { INK, darken, lighten, blob, groundShadow, shine } from '../art/kit.js';
 import { groundColors } from '../core/world.js';
 import { burst } from '../core/fx.js';
 import { sfx, note, panFor } from '../core/audio.js';
+import { level, report } from '../core/stages.js';
 
 const FRUITS = {
   apfel: { color: '#E8574A', voice: 'f_apfel' },
@@ -61,12 +62,8 @@ export default {
     let round = 0;
     let L;
 
-    const levelFor = () => {
-      const s = api.settings().orchardLevel;
-      if (s !== 'auto') return +s;
-      const done = api.settings().orchardRounds || 0;
-      return done < 2 ? 2 : done < 5 ? 3 : 4;
-    };
+    // Anzahl der Obstsorten: Elternvorgabe oder mitwachsend innerhalb der Stufe (stages.js).
+    const levelFor = () => level('garten');
 
     const { svg, W, H } = makeStage(root, (W, H) => {
       const portrait = W < H;
@@ -277,6 +274,7 @@ export default {
       busy = true;
       round++;
       api.update(s => { s.orchardRounds = (s.orchardRounds || 0) + 1; });
+      report('garten', 'done');
       await wait(900);
       sfx('joy');
       squash(tupfEl, 1.2);

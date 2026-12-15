@@ -80,6 +80,6 @@ async function prune() {
 /** Speichernutzung schätzen (für den Elternbereich). */
 export async function usage() {
   const all = await listPictures();
-  const bytes = all.reduce((n, p) => n + (p.image?.size || 0) + (p.thumb?.size || 0), 0);
+  const bytes = all.reduce((n, p) => n + (p.paint?.size || p.image?.size || 0) + (p.thumb?.size || 0), 0);
   return { count: all.length, bytes };
 }

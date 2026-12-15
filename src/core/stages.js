@@ -24,7 +24,7 @@ export const AREAS = {
   memory: { label: 'Memory', unit: 'Paare', fixed: 'memoryPairs', bands: [[2, 3], [3, 4], [4, 6], [6, 8]] },
   zahlen: { label: 'Zahlenzug', unit: 'bis', fixed: 'numbersMax', bands: [[3], [3, 5], [5, 10], [10]] },
   abc: { label: 'Buchstabenbaum', unit: '', bands: [['schauen'], ['schauen', 'finden'], ['finden', 'zeichnen'], ['zeichnen', 'paare']] },
-  garten: { label: 'Obstgarten', unit: 'Sorten', fixed: 'orchardLevel', bands: [[2], [2, 3], [3, 4], [4]] },
+  garten: { label: 'Obstgarten', unit: 'Sorten', fixed: 'orchardLevel', bands: [[2, 3], [2, 3, 4], [3, 4], [4]] },
   werkstatt: { label: 'Kreativwerkstatt', unit: '', bands: [['einfach'], ['einfach', 'mehr'], ['alle'], ['alle']] },
   musik: { label: 'Musikpavillon', unit: '', bands: [['zauber'], ['zauber', 'frei'], ['frei'], ['frei']] },
 };

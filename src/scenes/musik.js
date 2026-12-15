@@ -183,7 +183,7 @@ export default {
 
     function easy() {
       const m = S().musicMagic;
-      return m === 'on' || (m !== 'off' && level('musik') === 'zauber');
+      return m === 'an' || (m !== 'aus' && level('musik') === 'zauber');
     }
 
     function open(id) {
