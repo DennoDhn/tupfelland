@@ -9,7 +9,7 @@ import { PLACES } from '../core/registry.js';
 import { STAGES, AREAS, describe } from '../core/stages.js';
 import { listPictures, deletePicture, clearPictures } from '../core/store.js';
 
-export const VERSION = '2.0.1';
+export const VERSION = '2.1.0';
 
 const WORDS = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
 const INSTRUMENT_NAMES = {
@@ -142,6 +142,12 @@ function panel() {
     <div class="p-row"><label>Ruhiger Modus<br><span class="muted" style="font-weight:400">weniger Bewegung und Funkeln</span></label>${toggle('calm', s.calm)}</div>
     <div class="p-row"><label>Sanfte Hinweise<br><span class="muted" style="font-weight:400">nach einer Pause zeigt Tupf, was man antippen kann</span></label>${toggle('hints', s.hints)}</div>
 
+    <h2>Bilderbuch</h2>
+    <div class="p-row"><label>Automatisch vorlesen<br><span class="muted" style="font-weight:400">jede Seite wird beim Umblättern vorgelesen; der Lautsprecher-Knopf liest sie noch einmal</span></label>${toggle('bookAutoRead', s.bookAutoRead)}</div>
+    <div class="p-row"><label>Von selbst umblättern<br><span class="muted" style="font-weight:400">einige Sekunden nach dem Vorlesen; jede Berührung im Bild verschiebt es</span></label>${toggle('bookAutoTurn', s.bookAutoTurn)}</div>
+    <div class="p-row"><label>Text zum Mitlesen<br><span class="muted" style="font-weight:400">blendet den Erzähltext unten im Bild ein</span></label>${toggle('bookText', s.bookText)}</div>
+    <div class="p-row"><label>Lesezeichen löschen<br><span class="muted" style="font-weight:400">alle Bücher beginnen wieder auf der ersten Seite</span></label><button class="p-btn" data-act="reset-books">Löschen</button></div>
+
     <h2>Galerie</h2>
     <p class="muted" data-gal-info>Bilder werden geladen …</p>
     <div class="p-gallery" data-gal></div>
@@ -221,6 +227,9 @@ function panel() {
     await clearPictures();
     update(st => { st.drawings = {}; st.galleryMigrated = true; });
     changed = true; gallery();
+  };
+  root.querySelector('[data-act=reset-books]').onclick = () => {
+    update(st => { st.books = {}; }); changed = true; panel();
   };
   root.querySelector('[data-act=reset-progress]').onclick = () => {
     update(st => { st.progress = {}; }); changed = true; panel();

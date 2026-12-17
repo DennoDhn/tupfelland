@@ -91,9 +91,21 @@ Die Bewertung beruht auf **automatischer Spracherkennung (Whisper *small*)** und
 
 **Empfehlung:** Einmal den Buchstabenbaum und das Memory-Zelt durchhören. Unpassende Dateien lassen sich einzeln durch eigene Aufnahmen ersetzen (siehe oben). Am wertvollsten sind dabei `al_*` (Laute) und `aw_*` (Buchstabe mit Wort).
 
+## Bilderbuch-Erzählung (Version 2.1)
+
+Die neue Geschichte „Tupf und der verlorene Tupfen“ hat 23 Seiten. Jede Seite ist **eine** Aufnahme (`tupfen_1` … `tupfen_23`), damit Betonung und Satzmelodie innerhalb einer Seite zusammenhängen. Dazu kommen kurze Figurenstimmen zum Antippen (`tb_*`), die Buchtitel (`titel_*`) und die Frage im Regal (`regal_intro`).
+
+- **Quelle der Texte:** Die Erzähltexte stehen nur in `src/books/tupfen.js` (Feld `text`). `node tools/book_lines.mjs` übernimmt sie nach `tools/lines.json` (ohne Anführungszeichen); `--check` meldet Abweichungen.
+- **Erzeugen:** `python3 tools/gen_voice.py --model … --only tupfen_1,…`. Für `tupfen_*` gilt eine eigene Einstellung: `length_scale` 1,16 (ruhiges Tempo) und 0,7 s Pause zwischen den Sätzen (sonst 0,35 s). Titel werden wie die erste Geschichte gesprochen.
+- **Dauer (gemessen mit ffprobe):** 23 Seiten zusammen **8 Minuten 5 Sekunden** reine Erzählung (13–30 s je Seite). Mit Titel, Umblättern und kurzen Pausen zum Schauen ergibt das etwa 9–10 Minuten.
+- **Whisper-Gegenprüfung (*small*):** 23 Seiten, Wortübereinstimmung nach Normalisierung 0,78–1,00 (Mittel 0,91). Die Abweichungen sind fast alle typische Erkennungsfehler: die Fantasienamen („Tupf“ → „Topf“, „Pieks“ → „Piks“), Zahlen als Ziffern, zusammengeschriebene Wörter. Auffällig und darum einmal neu erzeugt bzw. umformuliert: Seite 2 („Zählst du mit?“ wurde zu „Du kannst mitzählen!“). Bei `tb_pieks_hallo` und am Satzanfang von Seite 17 und 23 erkennt Whisper „Pieks“ unsicher („Peaks“, „Tix“). Ob das beim Anhören stört, ist **nicht geprüft**.
+- **Nicht angehört.** Betonung, Wärme und Pausen wurden nur gemessen. Wenn eine Seite holpert, lässt sie sich einzeln ersetzen: eigene Aufnahme als `audio/voice/tupfen_<n>.mp3` speichern und `npm run build` ausführen.
+
+**Vorrang der Stimme im Buch:** Während erzählt wird, werden Geräusche und Atmosphäre um etwa 45 % leiser (die Musik wird ohnehin abgesenkt), und Figuren sprechen nicht dazwischen. Ihre Geräusche und Animationen laufen weiter. Beim Umblättern, Zurückgehen oder Zuklappen endet die laufende Erzählung sofort.
+
 ## Alle Sätze
 
-377 Sätze, in der Reihenfolge von `tools/lines.json`.
+416 Sätze, in der Reihenfolge von `tools/lines.json`.
 
 | Datei (`audio/voice/…mp3`) | Text |
 |---|---|
@@ -474,3 +486,42 @@ Die Bewertung beruht auf **automatischer Spracherkennung (Whisper *small*)** und
 | `abcklein_ue` | Wo ist das kleine Ü? |
 | `abcwo_sz` | Wo ist das Eszett? |
 | `abcklein_sz` | Wo ist das kleine Eszett? |
+| `regal_intro` | Welche Geschichte möchtest du hören? |
+| `titel_stern` | Tupf und der kleine Stern. |
+| `titel_tupfen` | Tupf und der verlorene Tupfen. |
+| `tb_hase` | Ein Radieschen ist auch rund. Möchtest du knabbern? |
+| `tb_kueken` | Blubb, blubb! Was finden wir denn da? |
+| `tb_frosch` | Quak! Es ist in den Wald gerollt! |
+| `tb_mut` | Immer nur ein Stein. Du schaffst das! |
+| `tb_lotte` | Ich bin Lotte. Ich habe ganz viel Zeit. |
+| `tb_eule` | Schuhu! Du bist nicht allein. |
+| `tb_licht` | Juhu! Jetzt ist der Wald ganz hell! |
+| `tb_pieks_hallo` | Hallo! Ich bin Pieks. |
+| `tb_pieks_kitzel` | Hihi! Meine Stacheln wackeln! |
+| `tb_tupfen` | Mein Tupfen! Da ist er ja! |
+| `tb_freunde` | Wir sind Tupfen-Freunde! |
+| `tb_stern` | Hallo, kleiner Stern! |
+| `tupfen_1` | Guten Morgen, Tupfelland! Die Sonne kitzelt Tupf an der Nase. Tupf reckt sich und streckt sich, so hoch er nur kann. Dann hüpft er aus seinem Häuschen. Hopp! Der kleine Vogel singt: Tirili, tirili. Guten Morgen, Vogel!, ruft Tupf. Was für ein schöner Morgen. |
+| `tupfen_2` | Tupf schaut in die Pfütze. Da ist ja Tupf! Wie jeden Morgen zählt er seine Tupfen. Du kannst mitzählen! Eins, zwei, drei, vier, fünf. Fünf? Tupf zählt noch einmal. Eins, zwei, drei, vier, fünf. Oh nein! Ein Tupfen fehlt! Der große, runde Tupfen am Bauch ist weg. |
+| `tupfen_3` | Tupf wird ganz traurig. Eine kleine Träne kullert über seine Wange. Ohne meinen Tupfen bin ich doch nicht richtig Tupf, schnieft er. Dann wischt er die Träne weg. Ich gehe meinen Tupfen suchen, sagt er. Und wenn es ganz, ganz weit ist! Tupf holt tief Luft und hüpft los. Hopp, hopp, hopp. |
+| `tupfen_4` | Im Garten sitzt der Hase und knabbert an einer Möhre. Hase, hast du meinen Tupfen gesehen? Er ist rund und hell, wie ein kleiner Mond. Der Hase wackelt mit den Ohren. Rund? Hier, nimm ein Radieschen! Das Radieschen ist rund. Aber es ist rot. Und es ist ein bisschen schmutzig. Tupf muss lachen. Danke, Hase. Aber das ist kein Tupfen. |
+| `tupfen_5` | Am Teich schwimmt Mama Ente mit ihren drei Küken. Habt ihr meinen Tupfen gesehen? Rund und hell, wie ein kleiner Mond? Quak, quak! Die Küken tauchen unter. Blubb, blubb, blubb. Sie finden einen Kiesel, eine Feder und ein Blatt. Aber keinen Tupfen. Tut uns leid, piepsen die Küken. |
+| `tupfen_6` | Da ruft der Frosch von seinem Seerosenblatt: Quak! Ich habe etwas gesehen! Etwas Rundes, Helles. Es ist gerollt und gerollt, über den Bach bis in den Wald. Tupf hüpft vor Freude in die Luft, so hoch er kann. Danke, lieber Frosch! Und schon ist er unterwegs. |
+| `tupfen_7` | Doch am Bach bleibt Tupf stehen. Das Wasser gluckert und plätschert. Die Steine im Bach sind nass und glatt. Tupf wird ganz mulmig im Bauch. Was ist, wenn ich ins Wasser plumpse? Tupf hüpft einen Schritt vor. Und wieder einen Schritt zurück. Hm. Was soll er nur machen? |
+| `tupfen_8` | Da paddelt das kleinste Küken heran. Ich zeig dir, wie es geht! Immer nur ein Stein. Schritt für Schritt. Tupf atmet tief ein. Hopp, auf den ersten Stein. Hopp, auf den zweiten. Hopp, hopp, hopp! Geschafft! Tupf ist über den Bach gekommen. |
+| `tupfen_9` | Am anderen Ufer kriecht eine Schnecke über ein Blatt. Ganz, ganz langsam. Ich bin Lotte, sagt sie. Dein Tupfen ist hier vorbeigerollt. Schnell wie der Wind! Na ja, sagt Lotte und lächelt. Für eine Schnecke ist alles schnell wie der Wind. Tupf kichert. Danke, Lotte. Kommst du heute Abend zu mir? Dann feiern wir. Ich komme, sagt Lotte. Aber es kann ein bisschen dauern. |
+| `tupfen_10` | Nun steht Tupf am Waldrand. Die Bäume sind hoch, viel höher als sein Häuschen. Die Sonne geht schon schlafen, und zwischen den Stämmen wird es dunkel. Tupf macht sich ganz klein. Da drinnen ist es so dunkel, flüstert er. Ich traue mich nicht. |
+| `tupfen_11` | Schuhu! Auf einem dicken Ast sitzt die Eule. Hab keine Angst, kleiner Tupf. Im Dunkeln ist es nur dunkel. Die Bäume sind dieselben Bäume wie am Tag. Und schau einmal genau hin: Du bist nicht allein. Tupf schaut genau hin. Was blinkt denn da? |
+| `tupfen_12` | Plötzlich leuchtet ein kleines Licht. Und noch eins. Und noch eins! Die Glühwürmchen sind aufgewacht. Sie tanzen um Tupf herum und machen ihm den Weg hell. Tupf lächelt. Mit so vielen kleinen Lichtern ist der Wald gar nicht mehr gruselig. Er ist sogar ein bisschen schön. |
+| `tupfen_13` | Da raschelt es im Laub. Rasch, rasch, rasch. Ein Blätterhaufen bewegt sich! Und dann hört Tupf etwas. Schnief. Schnief. Da weint ja jemand! Tupf nimmt seinen ganzen Mut zusammen und schaut nach. |
+| `tupfen_14` | Unter den Blättern liegt eine kleine, stachelige Kugel. Hallo, sagt Tupf ganz leise. Ich bin Tupf. Warum weinst du denn? Langsam schaut ein Näschen heraus. Dann ein Auge. Dann zwei. Ich bin Pieks, sagt der kleine Igel. Und er schnieft noch einmal ganz leise. |
+| `tupfen_15` | Alle laufen vor mir weg, schnieft Pieks. Weil ich so pieksig bin. Ich habe keinen einzigen Freund. Tupf setzt sich neben ihn. Ganz nah, aber nicht zu nah, wegen der Stacheln. Ich laufe nicht weg, sagt Tupf. Ich bleibe hier bei dir. Da hört Pieks auf zu weinen. |
+| `tupfen_16` | Da strahlt Pieks. Darf ich dir meinen Schatz zeigen? Heute Morgen ist ein kleiner Mond zu mir gerollt. Rund und hell. Er steckt auf meinen Stacheln, schau! Tupf macht große Augen. Das ist kein Mond. Das ist mein Tupfen! |
+| `tupfen_17` | Pieks wird ganz still. Dann ist er gar nicht für mich, sagt er leise. Vorsichtig zupft er den Tupfen von seinen Stacheln. Hier, Tupf. Er gehört dir. Tupf drückt den Tupfen an seinen Bauch. Klick! Da sitzt er wieder, genau an seinem Platz. Danke, Pieks, sagt Tupf. Das war sehr lieb von dir. |
+| `tupfen_18` | Tupf zählt: Eins, zwei, drei, vier, fünf, sechs. Alle Tupfen sind wieder da! Aber Pieks schaut auf den Boden. Da hat Tupf eine Idee. Pieks, willst du mein Freund sein? Komm mit nach Tupfelland! Pieks nickt so doll, dass alle seine Stacheln wackeln. |
+| `tupfen_19` | Zusammen gehen die beiden durch den Wald. Pieks kennt jeden Weg, und die Glühwürmchen leuchten. Doch am Bach bleibt Pieks stehen. Jetzt zeigt Tupf, wie es geht: Immer nur ein Stein. Hopp, hopp, hopp! Geschafft! Zu zweit ist man viel mutiger. |
+| `tupfen_20` | In Tupfelland warten schon alle. Oh, ein Igel, ruft der Hase und hüpft ein Stück zurück. Der pikst doch! Tupf lacht. Pieks ist außen ein bisschen pieksig. Aber innen ist er ganz weich und lieb. Das ist Pieks. Mein neuer Freund. |
+| `tupfen_21` | Das muss gefeiert werden! Die Frösche singen, die Enten tanzen, und der Hase bringt Möhren für alle. Tupf hat noch eine Idee. Mit Beerensaft malt er Pieks bunte Tupfen auf die Stacheln. Rot, gelb und blau. Jetzt sind wir Tupfen-Freunde, ruft Pieks. Und er dreht sich im Kreis, damit alle seine bunten Tupfen sehen können. |
+| `tupfen_22` | Ganz zum Schluss kommt noch jemand angekrochen. Es ist Lotte, die Schnecke. Bin ich zu spät?, fragt sie. Nein, rufen alle. Du kommst genau richtig! Denn jetzt geht der Mond auf. Rund und hell. Fast wie ein großer Tupfen. Und alle schauen zusammen in den Himmel. |
+| `tupfen_23` | Es wird Nacht in Tupfelland. Am Himmel blinkt der kleine Stern, als wollte er Hallo sagen. Pieks kuschelt sich in ein weiches Blätterbett vor Tupfs Häuschen. Er ist müde, aber glücklich. Gute Nacht, Pieks. Gute Nacht, Tupf. Ein Tupfen kann verloren gehen. Aber ein Freund, der bleibt. |
+| `tb_kueken2` | Komm, ich zeig dir, wie es geht! |

@@ -38,6 +38,12 @@ const DEFAULTS = {
   orchardRounds: 0,      // Obstgarten (v1): abgeschlossene Runden
   drawings: {},          // Malhaus (v1): Bild-ID → { Bereich: Farbe } – wird in die Galerie übernommen
   galleryMigrated: false,
+
+  // Bilderbuch (v2.1)
+  books: {},             // Buch-ID → zuletzt gelesene Seite (0 = von vorn)
+  bookAutoRead: true,    // Seiten automatisch vorlesen
+  bookAutoTurn: false,   // nach dem Vorlesen von selbst umblättern
+  bookText: false,       // Erzähltext zum Mitlesen für Eltern einblenden
 };
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }

@@ -8,9 +8,13 @@ Ohne Werbung, ohne Käufe, ohne Konto, ohne Tracking. Läuft nach dem ersten Lad
 
 Tupf ist ein kleines, rundes Wesen mit Tupfen und einem Keimblatt auf dem Kopf. Es wohnt in Tupfelland, einer Hügelwelt, die man auf einer breiten Panoramakarte mit dem Finger verschiebt. Der gepunktete *Tupfenweg* verbindet drei Gegenden: das **Wiesental**, **Tupfs Dorf** und den **Spielhügel**. Die Welt folgt der echten Uhr und dem echten Kalender: Morgens ist das Licht warm, abends glühen die Hügel, nachts stehen Sterne am Himmel. Im Winter liegt Schnee, und auf der Karte steht ein Schneemann.
 
+**Version 2.1** erweitert das Bilderbuch zu einer kleinen Bibliothek: ein Bücherregal, eine neue lange Geschichte mit 23 illustrierten Seiten und ein Leser mit Umblättern, Vorlesen, Lesezeichen und Einstellungen für Eltern. Die erste Geschichte ist unverändert enthalten. Details: [KONZEPT.md, Abschnitt 8](docs/KONZEPT.md#8-bilderbuchwelt-version-21).
+
 **Version 2.0** baut die ursprünglich sechs Orte zu elf aus und fügt ein mitwachsendes Stufensystem hinzu. Alle Orte aus Version 1 sind erhalten; nur das Malhaus ist in der größeren Kreativwerkstatt aufgegangen, und gemalte Bilder werden dabei übernommen.
 
 ![Der Spielhügel auf der Karte](docs/img/karte-huegel.jpg)
+
+![Vier Seiten aus „Tupf und der verlorene Tupfen“](docs/img/bilderbuch-tupfen.jpg)
 
 ## Die Orte
 
@@ -21,7 +25,7 @@ Tupf ist ein kleines, rundes Wesen mit Tupfen und einem Keimblatt auf dem Kopf. 
 | ![Versteckwiese](docs/img/versteckwiese.jpg) | **Versteckwiese**: Hinter Büschen, Heuhaufen und Steinen verstecken sich Tiere. Antippen, und sie schauen heraus und machen ihr Geräusch. Nachts sind andere Tiere wach. *Objektpermanenz, Tiernamen, Tierlaute.* |
 | ![Froschteich](docs/img/froschteich.jpg) | **Froschteich**: Fünf Frösche, groß bis klein, singen je einen eigenen Ton: die großen tief, die kleinen hoch. *Größe ↔ Tonhöhe, Rufen und Antworten.* |
 | ![Obstgarten](docs/img/obstgarten.jpg) | **Obstgarten**: Früchte vom Baum in den passenden Korb ziehen oder antippen. Beim Einsortieren wird mitgezählt. Die Zahl der Sorten wächst mit der Stufe von 2 auf 4. *Sortieren, Zählen, Feinmotorik.* |
-| ![Bilderbuch](docs/img/bilderbuch.jpg) | **Bilderbuch**: „Tupf und der kleine Stern“, eine vorgelesene Gutenachtgeschichte über acht Seiten. *Sprache, Erzählstruktur.* |
+| ![Bilderbuch](docs/img/bilderbuch.jpg) | **Bilderbuch**: Ein Bücherregal mit zwei vorgelesenen Geschichten: „Tupf und der kleine Stern“ (8 Seiten) und, neu in 2.1, **„Tupf und der verlorene Tupfen“** (23 Seiten, etwa 9–10 Minuten). Jede Seite ist ein eigenes, bewegtes Bild mit Dingen zum Antippen. *Sprache, Erzählstruktur, Gefühle, Mut, Freundschaft.* |
 | ![Häuschen](docs/img/haeuschen.jpg) | **Tupfs Häuschen**: Sterne zählen, die Lampe schalten und Tupf ins Bett bringen. Mit diesem Abendritual endet auf Wunsch die Spielzeit. *Ritual, Ruhe.* |
 
 ### Neu in Version 2
@@ -100,15 +104,18 @@ src/core/             audio, samples (Instrumente), music, voice, fx, scene, set
                       tracer (Nachzeichnen), songs, registry (Verzeichnis der Orte)
 src/art/              Zeichen-Kit, Figuren, Landschaft, Instrumente, Stempel,
                       Bildkatalog (things), Puzzlebilder, Malvorlagen
-src/scenes/           start, map, wiese, teich, garten, buch, haus,
+src/scenes/           start, map, wiese, teich, garten, buch (Regal + Leser), haus,
                       musik, werkstatt, puzzle, memory, abc, zahlen
+src/books/            Bilderbücher: index.js (Regal), stern.js, tupfen.js, kit.js
 src/parents/          Elternbereich
 audio/voice/          Sprachdateien (MP3)    audio/inst/   Instrumentklänge (MP3)
 tools/                Server, Service-Worker-Generator, Stimmen- und Sample-Werkzeuge
-tests/e2e.mjs         End-to-End-Tests (Playwright, Chromium und WebKit)
+tests/e2e.mjs         End-to-End-Tests (Playwright, Chromium und WebKit); tests/books.mjs: Bilderbuch
 ```
 
 Ein neuer Ort braucht nur einen Eintrag in `src/core/registry.js`. Karte, Elternbereich und Tests lesen alle aus diesem Verzeichnis.
+
+Ein neues Bilderbuch ist ein Modul in `src/books/` (Format in `src/books/kit.js`) und ein Eintrag in `src/books/index.js`. Danach `node tools/book_lines.mjs`, Stimme erzeugen (siehe [AUDIO.md](docs/AUDIO.md)) und `npm run build`.
 
 ## Entwicklung
 

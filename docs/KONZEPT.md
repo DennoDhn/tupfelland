@@ -99,3 +99,52 @@ Fehlversuche zählen **nicht**: Wer bei einem Memory zehnmal danebenliegt und es
 - **Eine zweite (weibliche) Stimme** wurde ausprobiert (Piper *kerstin*) und blieb in der automatischen Prüfung nicht klar besser. Ohne eine Hörprobe wurde sie nicht eingebaut. Am besten ersetzt die Stimme eines Elternteils die Dateien, siehe [AUDIO.md](AUDIO.md).
 - **Mikrofon** (z. B. Nachsingen): Das wäre eine Datenerfassung und eine Berechtigungsabfrage für ein Kind. Deshalb ist es weggelassen.
 - **Weitere Instrumente** (Cello, Trompete, Akkordeon …): Zwölf gut spielbare Instrumente sind für die Zielgruppe mehr als genug. Jedes weitere würde die Auswahlseite überladen.
+
+## 8. Bilderbuchwelt (Version 2.1)
+
+### 8.1 Bestandsaufnahme
+
+Das Bilderbuch aus Version 1 war eine einzige Szene mit acht fest eingebauten Seiten. Für eine zweite, deutlich längere Geschichte trug das nicht: Seiten, Navigation und Vorlesen waren ineinander verschränkt, Musik und Atmosphäre galten für das ganze Buch, und es gab keine gespeicherte Seite. Der iPad-Audio-Hotfix 2.0.1 (Neustart der Audio-Engine, Wiederaufnahme nach Unterbrechungen) bleibt unangetastet. Der Leser nutzt nur die vorhandenen Schnittstellen (`say`, `stopVoice`, `playTheme`, `setAmbience`, `setVolumes`), und nach einem Audio-Neustart baut `main.js` automatisch die Musik und Atmosphäre der *aktuellen Seite* wieder auf.
+
+### 8.2 Aufbau
+
+- **Bücher sind Module** in `src/books/`. Jede Seite beschreibt nur ihren Inhalt: Text, Sprachdatei, Stimmung (Musik, Atmosphäre, Partikel), Zeichnung, Reaktionen beim Antippen und eine optionale Auftritts-Animation. Das Format steht in `src/books/kit.js`.
+- **Ein gemeinsamer Leser** (`src/scenes/buch.js`) übernimmt alles andere: Bücherregal, Aufschlagen vom Cover aus, 3D-Umblättern (im ruhigen Modus ein weiches Überblenden), große Pfeile, Lautsprecher-Knopf, Fortschrittspunkte, Lesezeichen, automatisches Vorlesen und Weiterblättern, vergrößerte Trefferflächen, Weiterlesen nach dem Drehen des iPads.
+- **Neue Geschichte = neues Modul + ein Eintrag in `src/books/index.js`.** Die Bücher werden erst geladen, wenn das Regal sie zeigt; offline kommen sie aus dem Cache des Service Workers.
+- **„Tupf und der kleine Stern“** ist unverändert übernommen (gleiche Texte, Aufnahmen und Bilder, folgt weiter der Jahreszeit) und bekommt erstmals ein eigenes Cover.
+
+### 8.3 Die neue Geschichte: „Tupf und der verlorene Tupfen“
+
+Eines Morgens zählt Tupf in der Pfütze nur fünf Tupfen: Der große Bauchtupfen fehlt. Tupf ist traurig, beschließt aber, ihn zu suchen. Der Hase bietet ein rundes Radieschen an, die Entenküken tauchen nach Kieseln, und der Frosch hat gesehen, wie etwas Rundes über den Bach in den Wald gerollt ist. Am Bach hat Tupf Angst; ein Küken zeigt ihm „Immer nur ein Stein“. Lotte, die langsame Schnecke, findet alles „schnell wie der Wind“. Am dunklen Waldrand sagt die Eule: „Im Dunkeln ist es nur dunkel.“ Glühwürmchen leuchten den Weg. Unter einem Laubhaufen weint der kleine Igel Pieks, vor dem alle weglaufen, weil er pieksig ist. Auf seinen Stacheln steckt sein Schatz, ein „kleiner Mond“: Tupfs Tupfen. Pieks gibt ihn zurück, obwohl es ihm schwerfällt. Tupf bietet ihm Freundschaft an, führt ihn nun selbst über den Bach, stellt ihn in Tupfelland vor („außen pieksig, innen weich“), und alle feiern ein Tupfen-Fest. Zuletzt kommt Lotte, genau richtig zum Mondaufgang. Am Himmel blinkt der kleine Stern aus der ersten Geschichte. *„Ein Tupfen kann verloren gehen. Aber ein Freund, der bleibt.“*
+
+| Faden | Wie er erzählt wird |
+|---|---|
+| Gefühle benennen | Traurig sein darf sein (Träne, langsamere und leisere Musik), danach Entschluss statt Trost von außen |
+| Mut in kleinen Schritten | „Immer nur ein Stein“ am Bach; später gibt Tupf genau diesen Satz an Pieks weiter |
+| Angst vor Dunkelheit | wird ernst genommen und sanft gewendet („Im Dunkeln ist es nur dunkel“, Glühwürmchen) |
+| Anderssein, Freundschaft | Pieks wird gemieden; Tupf bleibt „ganz nah, aber nicht zu nah“. Freundschaft statt Besitz: Pieks gibt den Schatz zurück |
+| Hilfsbereitschaft | Jede Figur hilft auf ihre Art, auch wenn es nicht klappt (Radieschen, Kieselsteine) |
+| Wiedererkennen, Sprache | wiederkehrende Formel „rund und hell, wie ein kleiner Mond“, Lautmalereien (Hopp, Blubb, Rasch), kurze Sätze |
+| Zählen nebenbei | fünf statt sechs Tupfen; antippen zählt mit, am Ende wieder bis sechs |
+| Humor | Lotte, die Schnecke, die „ein bisschen“ zu spät kommt |
+
+Die Erzählung dauert 8 Minuten reine Sprechzeit (siehe [AUDIO.md](AUDIO.md)), mit Umblättern und Schauen etwa 9–10 Minuten.
+
+### 8.4 Bild, Bewegung und Klang je Seite
+
+- **Jede Seite zeigt das, was erzählt wird**, mit eigener Szene: Morgen am Häuschen, Pfütze mit Spiegelbild, Garten mit Zaun und Beet, Ententeich, Seerosen und Frosch, Bach mit Trittsteinen, Waldrand im Abendlicht, Nachtwald mit Lichtschein, Laubhaufen, Fest mit Lichterkette, Mondaufgang, Gute-Nacht-Bild.
+- **Bewegung:** Figuren atmen und blinzeln, die Sonne geht auf und unter, der Mond steigt, Glühwürmchen schweben, ein Laubhaufen raschelt, Pieks rollt sich auf, der Tupfen fliegt zurück an seinen Platz („Klick!“). Im ruhigen Modus wird all das stark reduziert.
+- **Zum Antippen** gibt es auf jeder Seite mindestens zwei Dinge (insgesamt 75), z. B. Tupfen zählen, Küken tauchen lassen, über Steine hüpfen (jeder Stein ein Ton), Glühwürmchen anzünden (sechs Töne ergeben eine kleine Melodie), Frösche singen lassen. Kein Antippen ist nötig, um weiterzukommen: Wichtige Momente (Pieks rollt sich auf, der Tupfen kommt zurück) passieren nach einer Weile auch von selbst.
+- **Musik und Atmosphäre wechseln mit der Stimmung**: dasselbe Tupfellied in sechs Färbungen (Morgen, traurig, mutig, Wald, Freundschaft, Fest) und neue Klangkulissen (Bach, Wald, Fest).
+
+### 8.5 Bedienung und Einstellungen
+
+- Große Pfeile (112 px) in den unteren Ecken, Lautsprecher oben links neben dem Zurück-Knopf, Fortschrittspunkte oben in der Mitte. Am Ende wird aus dem Pfeil ein kleines Buch: Zuklappen führt zurück ins Regal.
+- **Regal:** Ein Cover antippen öffnet das Buch an der zuletzt gelesenen Seite (Lesezeichen am Cover). Der grüne Knopf „Von vorn“ startet neu. Ein zu Ende gelesenes Buch beginnt beim nächsten Mal wieder vorn.
+- **Elternbereich → Bilderbuch:** automatisch vorlesen (an), von selbst umblättern (aus), Text zum Mitlesen (aus), Lesezeichen löschen.
+
+### 8.6 Bewusst nicht umgesetzt
+
+- **Wischen zum Umblättern**: Kleinkinder wischen oft unabsichtlich. Die Pfeile sind eindeutig.
+- **Text im Bild für das Kind**: Der Text ist nur für Eltern zuschaltbar; für Zwei- bis Vierjährige zählt das Bild.
+- **Eigene Musikstücke je Seite**: Ein eigenes Stück pro Seite würde die Welt unruhig machen. Das gemeinsame Leitmotiv in wechselnder Besetzung hält die Geschichte zusammen.

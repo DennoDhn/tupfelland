@@ -9,6 +9,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { testBooks } from './books.mjs';
 
 const require = createRequire(import.meta.url);
 const BROWSER = process.env.BROWSER || 'chromium';
@@ -144,11 +145,7 @@ async function run(viewport, label) {
       const n = await page.locator('.fruits > g').count();
       check(n >= 4, `Obstgarten: ${n} Früchte am Baum`);
     }
-    if (name === 'buch') {
-      await tapBox(await page.locator('.next').boundingBox());
-      await page.waitForTimeout(900);
-      check(await page.locator('.dots circle[fill="#EE7B6A"]').count() === 1, 'Bilderbuch: umgeblättert');
-    }
+    if (name === 'buch') await testBooks(page, viewport, { tapBox, check, label });
     if (name === 'haus') {
       await tapBox(await page.locator('.wstar').first().boundingBox());
       await page.waitForTimeout(300);
@@ -277,6 +274,8 @@ async function run(viewport, label) {
   check(await page.locator('svg.scene').count() === 1, 'Offline: App startet ohne Internet');
   const voiceOk = await page.evaluate(() => fetch('audio/voice/an_kuh.mp3').then(r => r.ok).catch(() => false));
   check(voiceOk, 'Offline: Sprachaufnahmen verfügbar');
+  const bookOk = await page.evaluate(() => Promise.all(['src/books/tupfen.js', 'src/scenes/buch.js', 'audio/voice/tupfen_23.mp3', 'audio/voice/titel_tupfen.mp3'].map(u => fetch(u).then(r => r.ok).catch(() => false))).then(a => a.every(Boolean)));
+  check(bookOk, 'Offline: neues Bilderbuch samt Erzählung verfügbar');
   await ctx.setOffline(false);
 
   const relevant = errors.filter(e => !/favicon/.test(e));

@@ -24,6 +24,8 @@ SLOW = {'length_scale': 1.06, 'noise_scale': 0.55, 'noise_w': 0.7}
 # Geschichten noch etwas gemächlicher
 SHORT = {'length_scale': 1.22, 'noise_scale': 0.5, 'noise_w': 0.6}
 STORY = {'length_scale': 1.14, 'noise_scale': 0.5, 'noise_w': 0.7}
+# Lange Bilderbuch-Seiten (v2.1): etwas zügiger als STORY, dafür längere Pausen zwischen den Sätzen
+BOOK = {'length_scale': 1.16, 'noise_scale': 0.5, 'noise_w': 0.7, 'silence': 0.7}
 
 # Filterkette: Brummen weg, etwas Wärme, Zischlaute leicht gedämpft, Stille an den Rändern
 # entfernt, Lautheit auf ein einheitliches Niveau gebracht.
@@ -43,7 +45,7 @@ def synth(text, model, params, wav_path):
            '--length-scale', str(params['length_scale']),
            '--noise-scale', str(params['noise_scale']),
            '--noise-w-scale', str(params['noise_w']),
-           '--sentence-silence', '0.35']
+           '--sentence-silence', str(params.get('silence', 0.35))]
     subprocess.run(cmd, input=text.encode('utf-8'), check=True, capture_output=True)
 
 
@@ -64,7 +66,9 @@ def main():
         for key, text in lines.items():
             if only and key not in only:
                 continue
-            params = STORY if key.startswith('buch_') or key.startswith('nacht_') else SLOW
+            params = STORY if key.startswith(('buch_', 'nacht_', 'titel_')) else SLOW
+            if key.startswith('tupfen_'):
+                params = BOOK
             # Kurze Zeilen (Einzelwörter mit Artikel, Buchstaben) etwas langsamer:
             # sonst verschluckt die Stimme den Artikel.
             if params is SLOW and len(text.split()) <= 3:

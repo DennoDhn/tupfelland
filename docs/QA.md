@@ -1,4 +1,4 @@
-# Qualitätssicherung (Version 2.0)
+# Qualitätssicherung (Version 2.0 bis 2.1)
 
 **Kurz gesagt:** Alles wurde automatisch in **Chromium** und in **WebKit** (der Browser-Engine von Safari) unter Linux geprüft, in drei iPad-Bildschirmgrößen und mit simulierter Touch-Eingabe. **Auf einem echten iPad wurde nichts getestet**, und **niemand hat die Klänge angehört**. Die Tabelle unten trennt das genau.
 
@@ -75,3 +75,37 @@ WebKit ließ sich in der Entwicklungsumgebung nicht installieren. Deshalb läuft
 - E2E-Test kontrolliert jetzt zusätzlich den laufenden AudioContext, die Wiederaufnahme nach suspend() über einen Touch und das Signal am Effektkanal.
 - Im Elternbereich kann „Ton testen“ die Engine neu aufbauen und ihren Zustand anzeigen. Einstellungen und Spielstände bleiben dabei erhalten.
 - Ein echter iPad-Test (Home-Bildschirm-App, Sperren/Entsperren, App-Wechsel, Lautsprecher) bleibt erforderlich.
+
+## Bilderbuchwelt 2.1
+
+**Kurz gesagt:** Regal, Leser und beide Geschichten wurden automatisch in Chromium geprüft (3 iPad-Größen, quer und hochkant, simulierte Touch-Eingabe). WebKit läuft in der CI. **Nicht auf einem echten iPad getestet, nicht angehört.**
+
+| Prüfung | Wie | Echtes Gerät? |
+|---|---|---|
+| Regal: beide Cover vollständig sichtbar und groß genug | `tests/books.mjs`, 3 Größen | nein, simuliert |
+| Neues Buch: alle 23 Seiten vor, zwei zurück, alle 75 antippbaren Dinge auf jeder Seite ausgelöst, keine Fehler | `tests/books.mjs`, 3 Größen | nein |
+| Erzählung startet automatisch nach dem Titel | `tests/books.mjs` (Chromium dekodiert MP3; falls eine Engine das nicht kann, meldet der Test „übersprungen“) | nein, **nicht angehört** |
+| Stimme hat Vorrang: Geräusche leiser, Antippen unterbricht die Erzählung nicht | `tests/books.mjs` (Pegel- und Zustandsprüfung) | nein |
+| Umblättern beendet die Erzählung sofort, neue Seite wird vorgelesen, Lautsprecher-Knopf wiederholt | `tests/books.mjs` | nein |
+| Seite wird gespeichert, Wiederöffnen an derselben Stelle, „Von vorn“, Zuklappen am Ende setzt auf Anfang | `tests/books.mjs` | nein |
+| Drehen des Geräts mitten im Buch → gleiche Seite | `tests/books.mjs` (Viewport-Wechsel) | nein |
+| Erste Geschichte vollständig (8 Seiten, Abschluss „Ende“) | `tests/books.mjs` | nein |
+| Automatisches Umblättern (4,5 s nach der Erzählung), Text zum Mitlesen | eigenes Skript, Chromium | nein |
+| Offline: Buchmodul, Leser, Erzählung und Titel aus dem Cache | `tests/e2e.mjs`, Flugmodus simuliert | nein |
+| Alle Seiten beider Bücher quer (1180×820) und hochkant (820×1180) als Bild geprüft; Überdeckungen mit den Knöpfen korrigiert | Screenshots, von Claude angesehen | nein |
+| Umblätter-Animation (3D) mitten im Umschlag | Screenshots | nein |
+| Audio-Hotfix 2.0.1 unverändert | `tests/audio-recovery.mjs` + e2e-Audioprüfungen bestehen weiter | nein |
+| Verständlichkeit der Erzählung | Whisper *small*: Seiten 0,78–1,00, Mittel 0,91 (siehe [AUDIO.md](AUDIO.md)) | **nicht angehört** |
+| Erzähldauer | ffprobe: 8:05 min reine Sprechzeit | – |
+
+**Gefunden und behoben:** Figuren unter den Blätterpfeilen (Seiten 7, 20, 21, 23 je nach Format), schwebendes Radieschen, ein zu langer Fortschrittsbalken im Hochformat (überdeckte den Lautsprecher-Knopf), Umblättern wirkte wie ein Zoom (Drehrichtung geändert), der Buchtitel wurde vom Erzählstart abgeschnitten, Nachtwald-Seiten sahen gleich aus (eigene Baumreihen und Lichtkegel je Seite).
+
+**Auf dem iPad bitte prüfen:**
+
+1. Bilderbuch öffnen: Ist die Frage „Welche Geschichte möchtest du hören?“ zu hören? Wirkt das Regal einladend?
+2. Neues Buch antippen: Folgt nach dem Titel die erste Seite? Ist die Erzählung gut verständlich und das Tempo angenehm? Ist die Musik leise genug?
+3. Mitten im Satz umblättern: Bricht die Stimme sauber ab, ohne Knacken?
+4. Umblättern mit dem Finger: Ist die Animation flüssig (vor allem auf älteren iPads)? Sonst hilft „Ruhiger Modus“.
+5. Seite 8 (Steine antippen), 12 (Glühwürmchen), 17 (Tupfen zurück): Reagiert alles sofort?
+6. App schließen, neu öffnen: Öffnet das Buch an der richtigen Seite?
+7. Gerät sperren und entsperren, während vorgelesen wird: Kommt der Ton zurück? (Hotfix 2.0.1)

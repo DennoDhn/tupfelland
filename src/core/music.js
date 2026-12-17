@@ -40,6 +40,13 @@ export const THEMES = {
   book:    { bpm: 62, lead: 'glock', leadV: 0.22, oct: 1, pad: true, bass: null, sparse: true },
   pond:    { bpm: 60, lead: null, pad: true, bass: null },
   night:   { bpm: 56, lead: 'glock', leadV: 0.3, oct: 1, pad: true, bass: null, sparse: true },
+  // Bilderbuch „Tupf und der verlorene Tupfen“: dieselbe Melodie, je Stimmung andere Farbe
+  story_morning: { bpm: 80, lead: 'flute', leadV: 0.34, oct: 0, pad: true, bass: 'pluck' },
+  story_sad:     { bpm: 50, lead: 'glock', leadV: 0.16, oct: 0, pad: true, bass: null, sparse: true },
+  story_brave:   { bpm: 92, lead: 'pluck', leadV: 0.42, oct: 0, pad: true, bass: 'mallet' },
+  story_wood:    { bpm: 58, lead: 'mallet', leadV: 0.24, oct: 0, pad: true, bass: null, sparse: true },
+  story_friend:  { bpm: 72, lead: 'mallet', leadV: 0.4, oct: 1, pad: true, bass: 'pluck' },
+  story_fest:    { bpm: 100, lead: 'glock', leadV: 0.3, oct: 1, pad: true, bass: 'pluck' },
 };
 
 function buildCycle(theme) {

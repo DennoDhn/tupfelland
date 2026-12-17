@@ -75,6 +75,23 @@ const RECIPES = {
   atelier: () => [loopNoise({ freq: 300, level: 0.018, lfoRate: 0.05 })],
   book: () => [loopNoise({ freq: 300, level: 0.015, lfoRate: 0.05 })],
   night: () => [loopNoise({ freq: 350, level: 0.03, lfoRate: 0.06 }), every(0.8, 2.6, crickets)],
+  // Bilderbuch
+  brook: night => [
+    loopNoise({ type: 'bandpass', freq: 1400, q: 0.5, level: 0.045, lfoRate: 0.35, lfoDepth: 0.35 }),
+    loopNoise({ type: 'lowpass', freq: 500, level: 0.03, lfoRate: 0.12 }),
+    every(0.9, 2.6, () => sfx('bubble', { pan: Math.random() - 0.5, wet: 0.3, bus: 'amb', f: 420 + Math.random() * 420 })),
+    night ? every(0.8, 2.6, crickets) : every(4, 9, () => sfx('chirp', { pan: Math.random() * 1.6 - 0.8, wet: 0.4, bus: 'amb' })),
+  ],
+  wood: night => [
+    loopNoise({ freq: 320, level: 0.04, lfoRate: 0.05, lfoDepth: 0.7 }),
+    every(5, 11, () => sfx('rustle', { pan: Math.random() * 1.6 - 0.8, wet: 0.45, bus: 'amb' })),
+    night ? every(0.7, 2.2, crickets) : every(6, 12, () => sfx('chirp', { pan: Math.random() * 1.6 - 0.8, wet: 0.55, bus: 'amb' })),
+  ],
+  fest: () => [
+    loopNoise({ freq: 420, level: 0.03, lfoRate: 0.08 }),
+    every(0.7, 2.2, crickets),
+    every(7, 14, () => sfx('chime', { pan: Math.random() - 0.5, wet: 0.6, bus: 'amb' })),
+  ],
 };
 
 export function setAmbience(name, night = false) {

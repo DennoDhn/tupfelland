@@ -11,15 +11,22 @@ const shade = () => '';
 
 /**
  * Tupf – ein kleines, rundes Wesen mit Blattsprossen und Tupfen.
- * mood: 'happy' | 'sleep' | 'wow'
+ * mood: 'happy' | 'sleep' | 'wow' | 'sad'
+ * missing: der große Bauchtupfen fehlt (Bilderbuch „Der verlorene Tupfen“) – an seiner Stelle ein blasser Ring.
+ * tear: eine Träne (nur bei 'sad').
  */
-export function tupf({ mood = 'happy', scarf = false } = {}) {
+export function tupf({ mood = 'happy', scarf = false, missing = false, tear = false } = {}) {
   const eyes = mood === 'sleep'
     ? sleepyEye(-19, -72, 9) + sleepyEye(19, -72, 9)
-    : eye(-19, -74, 9.5) + eye(19, -74, 9.5);
+    : mood === 'sad'
+      ? eye(-19, -72, 9) + eye(19, -72, 9) + `<path d="M-30 -90Q-20 -94 -10 -88M30 -90Q20 -94 10 -88" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+        + (tear ? `<path d="M-27 -62q-5 10 0 13q5 -3 0 -13Z" fill="#8EC5E8"/>` : '')
+      : eye(-19, -74, 9.5) + eye(19, -74, 9.5);
   const mouth = mood === 'wow'
     ? E(0, -50, 6, 7.5, INK)
-    : mood === 'sleep' ? smile(0, -52, 5, 3) : `<path d="M-9 -54Q0 -43 9 -54Q0 -49 -9 -54Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    : mood === 'sleep' ? smile(0, -52, 5, 3)
+      : mood === 'sad' ? `<path d="M-8 -47Q0 -55 8 -47" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+        : `<path d="M-9 -54Q0 -43 9 -54Q0 -49 -9 -54Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
   return `<g class="tupf">
     ${groundShadow(0, 0, 52)}
     <g class="tupf-body">
@@ -33,7 +40,7 @@ export function tupf({ mood = 'happy', scarf = false } = {}) {
       <g class="tupf-arm-r">${E(60, -46, 13, 17, '#F49A80', 'transform="rotate(-25 60 -46)"')}</g>
       ${E(-24, -4, 17, 9, '#E07A66')}${E(24, -4, 17, 9, '#E07A66')}
       <path d="M0 -132C42 -132 64 -86 64 -50C64 -16 36 0 0 0C-36 0 -64 -16 -64 -50C-64 -86 -42 -132 0 -132Z" fill="url(#g-tupf)"/>
-      ${Ci(38, -30, 8.5, '#FFF4E2', 'opacity=".8"')}${Ci(48, -60, 5, '#FFF4E2', 'opacity=".75"')}
+      ${missing ? Ci(38, -30, 8.5, 'none', 'stroke="#FFF4E2" stroke-width="2" stroke-dasharray="3 4" opacity=".7"') : `<g class="tupf-dot">${Ci(38, -30, 8.5, '#FFF4E2', 'opacity=".8"')}</g>`}${Ci(48, -60, 5, '#FFF4E2', 'opacity=".75"')}
       ${Ci(-44, -28, 6.5, '#FFF4E2', 'opacity=".75"')}${Ci(-34, -112, 4.5, '#FFF4E2', 'opacity=".7"')}
       ${Ci(28, -114, 6, '#FFF4E2', 'opacity=".75"')}${Ci(-50, -62, 3.5, '#FFF4E2', 'opacity=".7"')}
       ${shine(-28, -98, 13, 22, -25, 0.55)}
