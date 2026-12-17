@@ -51,6 +51,36 @@ async function run(viewport, label) {
   await page.mouse.click(viewport.width / 2, viewport.height * 0.6);
   await page.waitForFunction(() => window.__tupfelland.app.current?.name === 'map', null, { timeout: 8000 });
   check(true, 'Tupf wacht auf, Karte erscheint');
+  // Audio tatsächlich anlaufen lassen (nicht nur prüfen, dass Dateien existieren).
+  const audioRunning = await page.evaluate(async () => {
+    const { audio } = await import('./src/core/audio.js');
+    const before = audio.ctx?.currentTime || 0;
+    await new Promise(r => setTimeout(r, 120));
+    return audio.ctx?.state === 'running' && audio.ctx.currentTime > before;
+  });
+  check(audioRunning, 'AudioContext läuft und seine Uhr bewegt sich');
+  await page.evaluate(async () => (await import('./src/core/audio.js')).audio.ctx.suspend());
+  // Der Elternknopf reagiert erst bei langem Halten, der kurze Tipp dient der Freigabe.
+  const audioTap = await page.locator('#btn-parents').boundingBox();
+  await page.touchscreen.tap(audioTap.x + audioTap.width / 2, audioTap.y + audioTap.height / 2);
+  await page.waitForTimeout(300);
+  check(await page.evaluate(async () => (await import('./src/core/audio.js')).audio.ctx.state === 'running'), 'Kurzer Touch setzt pausiertes Audio fort');
+  const audioSignal = await page.evaluate(async () => {
+    const { audio, sfx } = await import('./src/core/audio.js');
+    const a = audio.ctx.createAnalyser();
+    audio.bus.sfx.connect(a);
+    sfx('chime');
+    const d = new Float32Array(a.fftSize);
+    let peak = 0;
+    for (let i = 0; i < 6; i++) {
+      await new Promise(r => setTimeout(r, 30));
+      a.getFloatTimeDomainData(d);
+      for (const v of d) peak = Math.max(peak, Math.abs(v));
+    }
+    audio.bus.sfx.disconnect(a);
+    return peak;
+  });
+  check(audioSignal > 0.001, 'Effekt erzeugt nach Unterbrechung ein messbares Signal');
   const places = await page.locator('[data-place]').count();
   check(places === 11, `Karte zeigt 11 Orte (${places})`);
 

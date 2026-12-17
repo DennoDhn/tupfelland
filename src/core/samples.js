@@ -22,12 +22,12 @@ function onset(buf) {
   return 0;
 }
 
-async function fetchDecode(url) {
+async function fetchDecode(url, ctx) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(url);
   const arr = await res.arrayBuffer();
   return await new Promise((ok, err) => {
-    const p = A.ctx.decodeAudioData(arr, ok, err);
+    const p = ctx.decodeAudioData(arr, ok, err);
     if (p && p.then) p.then(ok, err);
   });
 }
@@ -44,10 +44,11 @@ export function loadInstrument(id) {
   if (loaded.has(id)) { touch(id); return Promise.resolve(loaded.get(id)); }
   if (loading.has(id)) return loading.get(id);
   if (!A.ctx || !SAMPLE_MAP[id]) return Promise.resolve(null);
+  const ctx = A.ctx;
   const entries = Object.entries(SAMPLE_MAP[id]);
   const p = Promise.all(entries.map(async ([file, midi]) => {
     try {
-      const buf = await fetchDecode(`${BASE}${id}/${file}.mp3`);
+      const buf = await fetchDecode(`${BASE}${id}/${file}.mp3`, ctx);
       return { file, midi, buf, off: onset(buf) };
     } catch (_) { return null; }
   })).then(list => {
@@ -57,6 +58,7 @@ export function loadInstrument(id) {
       hits: Object.fromEntries(ok.filter(e => e.midi === 0).map(e => [e.file, e])),
     };
     loading.delete(id);
+    if (!ok.length) return null; // fehlgeschlagen: später erneut versuchen
     loaded.set(id, inst);
     touch(id);
     return inst;
@@ -97,7 +99,8 @@ export function playNote(id, midi, opts = {}) {
   const inst = loaded.get(id);
   if (!A.ctx || !inst || !inst.buffers.length) return null;
   const { v = 0.8, pan = 0, bus = 'sfx', wet = 0.22, hold = false, bright } = opts;
-  const t = Math.max(A.ctx.currentTime, opts.t || 0);
+  const ctx = A.ctx;
+  const t = Math.max(ctx.currentTime, opts.t || 0);
   let best = inst.buffers[0];
   for (const b of inst.buffers) if (Math.abs(b.midi - midi) < Math.abs(best.midi - midi)) best = b;
   const src = A.ctx.createBufferSource();
@@ -121,23 +124,24 @@ export function playNote(id, midi, opts = {}) {
   src.connect(lp).connect(g);
   src.start(t, best.off);
   let stopped = false;
+  src.onended = () => { src.disconnect(); lp.disconnect(); g.disconnect(); };
   return {
     stop(release = loop ? 0.25 : 0.4) {
       if (stopped) return;
       stopped = true;
-      const n = A.ctx.currentTime;
+      const n = ctx.currentTime;
       g.gain.cancelScheduledValues(n);
       g.gain.setValueAtTime(g.gain.value, n);
       g.gain.exponentialRampToValueAtTime(0.0001, n + release);
       try { src.stop(n + release + 0.05); } catch (_) {}
     },
     bend(m, time = 0.08) {
-      const n = A.ctx.currentTime;
+      const n = ctx.currentTime;
       src.playbackRate.cancelScheduledValues(n);
       src.playbackRate.setTargetAtTime(Math.pow(2, (m - best.midi) / 12), n, time / 3);
     },
     gain(x, time = 0.05) {
-      const n = A.ctx.currentTime;
+      const n = ctx.currentTime;
       g.gain.cancelScheduledValues(n);
       g.gain.setTargetAtTime(Math.max(0.0002, x * x * 0.95), n, time / 3);
     },
@@ -150,7 +154,8 @@ export function playHit(key, opts = {}) {
   const inst = loaded.get('schlagwerk');
   if (!A.ctx || !inst || !inst.hits[key]) return null;
   const { v = 0.8, pan = 0, bus = 'sfx', wet = 0.15, rate = 1 } = opts;
-  const t = Math.max(A.ctx.currentTime, opts.t || 0);
+  const ctx = A.ctx;
+  const t = Math.max(ctx.currentTime, opts.t || 0);
   const e = inst.hits[key];
   const src = A.ctx.createBufferSource();
   src.buffer = e.buf;
@@ -160,6 +165,7 @@ export function playHit(key, opts = {}) {
   g.gain.value = v * v * 0.95;
   src.connect(g);
   src.start(t, e.off);
+  src.onended = () => { src.disconnect(); g.disconnect(); };
   return src;
 }
 

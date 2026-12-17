@@ -1,6 +1,6 @@
 // Tupfelland – Einstiegspunkt: Router, Übergänge, Navigation, Leerlauf-Hinweise, Spielzeit.
 import { installDefs } from './art/defs.js';
-import { initAudio, resumeAudio, setVolumes, sfx, audio } from './core/audio.js';
+import { initAudio, resumeAudio, disposeAudio, needsAudioRecovery, setVolumes, sfx, audio } from './core/audio.js';
 import { playTheme, resumeTheme, stopMusic } from './core/music.js';
 import { setAmbience, stopAmbience } from './core/ambience.js';
 import { say, stopVoice, preload } from './core/voice.js';
@@ -49,15 +49,25 @@ function applyAudioSettings() {
   document.body.classList.toggle('calm', s.calm);
 }
 
-function ensureAudio() {
+function ensureAudio(force = false) {
+  if (audio.ctx && (force || needsAudioRecovery())) {
+    // Laufende Quellen beenden, bevor ihr alter Kontext geschlossen wird.
+    stopVoice();
+    stopMusic();
+    stopAmbience();
+    disposeAudio();
+    audio.recoveries++;
+  }
   if (!audio.ctx) {
     if (initAudio()) {
       applyAudioSettings();
-      resumeTheme();
       const cur = app.current && SCENES[app.current.name];
-      if (cur) setAmbience(cur.amb, phase() === 'night');
+      if (cur) {
+        playTheme(cur.theme(phase()));
+        setAmbience(cur.amb, phase() === 'night');
+      } else resumeTheme();
     }
-  } else resumeAudio();
+  } else resumeAudio(true);
 }
 
 /* ------------------------------------------------------------ Szenen */
@@ -191,7 +201,7 @@ document.addEventListener('pointerdown', e => {
 }, { capture: true });
 
 // Ältere iPadOS-Versionen entsperren Audio zuverlässiger beim Loslassen
-['touchend', 'click'].forEach(ev => document.addEventListener(ev, ensureAudio, { passive: true }));
+['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => ensureAudio(), { capture: true, passive: true }));
 
 // Kein Zoomen, kein Scrollen, kein Kontextmenü – das iPad bleibt ruhig in der Hand.
 ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu'].forEach(ev =>
@@ -217,7 +227,7 @@ btnHome.addEventListener('pointerdown', e => {
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / HOLD);
     ring.setAttribute('stroke-dasharray', `${(k * 100).toFixed(1)} 100`);
-    if (k >= 1) { reset(); openParents({ onClose: afterParents, onUnlock: unlock, isLocked: () => app.locked }); return; }
+    if (k >= 1) { reset(); openParents({ onClose: afterParents, onUnlock: unlock, onAudioReset: () => ensureAudio(true), isLocked: () => app.locked }); return; }
     raf = requestAnimationFrame(step);
   };
   const reset = () => { cancelAnimationFrame(raf); raf = 0; ring.setAttribute('stroke-dasharray', '0 100'); };

@@ -16,9 +16,11 @@ function load(id) {
     cache.set(id, p);
     return p;
   }
+  const ctx = audio.ctx;
+  if (!ctx) return Promise.resolve(null);
   const p = fetch(`audio/voice/${id}.mp3`)
     .then(r => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); })
-    .then(buf => new Promise((res, rej) => audio.ctx.decodeAudioData(buf, res, rej)))
+    .then(buf => new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej)))
     .catch(() => { cache.delete(id); return null; });
   cache.set(id, p);
   while (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value);
@@ -35,6 +37,9 @@ export function stopVoice() {
   queueToken++;
   if (current) {
     try { current.src.stop(); } catch (_) {}
+    current.src.disconnect();
+    current.g.disconnect();
+    current.resolve(false);
     current = null;
   }
   duck(false);
@@ -52,8 +57,9 @@ export function say(id, { delay = 0, interrupt = true } = {}) {
   if (!interrupt && current) return Promise.resolve(false);
   if (interrupt) stopVoice();
   const token = ++queueToken;
+  const ctx = audio.ctx;
   return load(id).then(buf => new Promise(resolve => {
-    if (!buf || token !== queueToken) return resolve(false);
+    if (!buf || token !== queueToken || audio.ctx !== ctx) return resolve(false);
     const src = audio.ctx.createBufferSource();
     src.buffer = buf;
     const g = audio.ctx.createGain();
@@ -62,9 +68,10 @@ export function say(id, { delay = 0, interrupt = true } = {}) {
     const start = audio.ctx.currentTime + 0.02 + delay;
     src.start(start);
     duck(true);
-    const me = { src, token };
+    const me = { src, g, token, resolve };
     current = me;
     src.onended = () => {
+      src.disconnect(); g.disconnect();
       if (current === me) { current = null; duck(false); }
       resolve(token === queueToken);
     };

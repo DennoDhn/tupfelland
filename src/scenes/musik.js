@@ -309,6 +309,7 @@ export default {
       if (d.play === 'pan') { playHandpan(m, { v, pan }); return null; }
       const h = d.sample && playNote(d.sample, m, { v, pan, hold, wet: d.play === 'hold' ? 0.3 : 0.22 });
       if (h) return h;
+      if (d.sample) loadInstrument(d.sample);
       // Ersatzklang, bis die Aufnahme geladen ist
       note(hzOf(m), { inst: d.fb || 'mallet', v: v * 0.8, pan, dur: hold ? 0.8 : undefined });
       return null;
@@ -390,8 +391,7 @@ export default {
           const q = toSvg(svg, e.clientX, e.clientY);
           if (Math.hypot(q.x - kd.cx, q.y - kd.cy) > kd.r * 0.62) key += '_dumpf';
         }
-        if (isLoaded('schlagwerk')) playHit(key, { v: 0.7 + Math.random() * 0.2, pan: panFor(el) });
-        else sfx('pop');
+        if (!playHit(key, { v: 0.7 + Math.random() * 0.2, pan: panFor(el) })) { loadInstrument('schlagwerk'); sfx('pop'); }
         flash(el);
         gameInput(k);
         return;

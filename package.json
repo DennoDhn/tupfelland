@@ -1,6 +1,6 @@
 {
   "name": "tupfelland",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Tupfelland – eine liebevoll gestaltete, werbefreie Entdeckungswelt für Kinder ab zwei Jahren (PWA für iPad).",
   "type": "module",
@@ -8,7 +8,7 @@
     "start": "node tools/serve.mjs 8080",
     "build": "node tools/build.mjs",
     "check": "node tools/build.mjs --check",
-    "test": "node tests/e2e.mjs",
+    "test": "node tests/audio-recovery.mjs && node tests/e2e.mjs",
     "icons": "node tools/icons.mjs",
     "voice": "python3 tools/gen_voice.py --model voices/de_DE-thorsten-high.onnx"
   },

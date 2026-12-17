@@ -29,7 +29,7 @@ function every(minS, maxS, fn) {
   let alive = true;
   const go = () => {
     if (!alive) return;
-    const id = setTimeout(() => { if (!alive) return; if (!document.hidden) fn(); go(); }, (minS + Math.random() * (maxS - minS)) * 1000);
+    const id = setTimeout(() => { S.timers = S.timers.filter(t => t !== id); if (!alive) return; if (!document.hidden && audio.ctx?.state === 'running') fn(); go(); }, (minS + Math.random() * (maxS - minS)) * 1000);
     S.timers.push(id);
   };
   go();

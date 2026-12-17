@@ -68,3 +68,10 @@ WebKit ließ sich in der Entwicklungsumgebung nicht installieren. Deshalb läuft
 6. Alle Orte einmal öffnen, dann den Flugmodus einschalten und die App neu starten.
 7. Hoch- und Querformat ausprobieren.
 8. Im Elternbereich die Stufe ändern und prüfen, ob Puzzle, Memory und Zahlenzug sich passend verändern.
+
+## Audio-Hotfix 2.0.1
+
+- Neuer Regressionstest `node tests/audio-recovery.mjs`: simuliert Unterbrechung, eingefrorene Audiouhr, geschlossenen Kontext und erneuten Sample-Download.
+- E2E-Test kontrolliert jetzt zusätzlich den laufenden AudioContext, die Wiederaufnahme nach suspend() über einen Touch und das Signal am Effektkanal.
+- Im Elternbereich kann „Ton testen“ die Engine neu aufbauen und ihren Zustand anzeigen. Einstellungen und Spielstände bleiben dabei erhalten.
+- Ein echter iPad-Test (Home-Bildschirm-App, Sperren/Entsperren, App-Wechsel, Lautsprecher) bleibt erforderlich.

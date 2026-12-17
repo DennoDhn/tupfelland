@@ -71,7 +71,7 @@ const M = { theme: null, name: null, timer: 0, cycle: null, idx: 0, start: 0, sp
 
 function tick() {
   const ctx = audio.ctx;
-  if (!ctx || !M.theme) return;
+  if (!ctx || ctx.state !== 'running' || document.hidden || !M.theme) return;
   const horizon = ctx.currentTime + 0.6;
   while (true) {
     if (M.idx >= M.cycle.ev.length) {
@@ -107,9 +107,10 @@ export function playTheme(name) {
   fadeMusic(0, 0.6);
   clearInterval(M.timer);
   M.theme = null;
+  clearTimeout(M.pending);
   if (!theme) return;
-  setTimeout(() => {
-    if (M.name !== name) return;
+  M.pending = setTimeout(() => {
+    if (M.name !== name || !audio.ctx) return;
     M.theme = theme;
     M.spb = 60 / theme.bpm;
     M.cycle = buildCycle(theme);
@@ -122,6 +123,7 @@ export function playTheme(name) {
 }
 
 export function stopMusic() {
+  clearTimeout(M.pending);
   M.name = null;
   M.theme = null;
   clearInterval(M.timer);

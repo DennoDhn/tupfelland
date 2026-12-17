@@ -14,6 +14,8 @@ const A = {
   muted: { music: false, sfx: false, voice: false },
   pluckCache: new Map(),
   duckLevel: 1,
+  error: null,
+  recoveries: 0,
 };
 
 export const audio = A;
@@ -52,59 +54,149 @@ function makeNoise(ctx) {
   return buf;
 }
 
+// Alle drei Tonkanäle hängen an einem AudioContext. iPadOS kann ihn beim
+// Sperren/Wechseln der App unterbrechen oder sogar mit eingefrorener Uhr melden.
+let lastClock = 0, lastProgress = 0, firstAttempt = 0;
+function resetWatch() {
+  lastClock = A.ctx?.currentTime || 0;
+  lastProgress = performance.now();
+  firstAttempt = 0;
+}
+function watchClock() {
+  if (!A.ctx || document.hidden) { resetWatch(); return; }
+  if (A.ctx.currentTime > lastClock + 0.001) {
+    lastClock = A.ctx.currentTime;
+    lastProgress = performance.now();
+    firstAttempt = 0;
+  }
+}
+setInterval(watchClock, 500);
+
+function playbackSession() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch (_) { /* auf älteren iPads optional */ }
+}
+function unlockBuffer(ctx) {
+  try {
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.onended = () => src.disconnect();
+    src.start();
+  } catch (_) { /* resume() bleibt der primäre Freigabeweg */ }
+}
+
 /** Muss innerhalb einer Berührung aufgerufen werden. */
 export function initAudio() {
   if (A.ctx) return A.ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
+  playbackSession();
+  let ctx;
   try {
-    // Wiedergabe auch bei aktivem Stummschalter (iPadOS 16.4+), wie bei Musik-Apps.
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
-  } catch (_) { /* optional */ }
-  const ctx = new AC({ latencyHint: 'interactive' });
-  A.ctx = ctx;
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3.5;
-  comp.attack.value = 0.004; comp.release.value = 0.25;
-  A.master = ctx.createGain();
-  A.master.gain.value = 0.9;
-  A.master.connect(comp).connect(ctx.destination);
-
-  A.reverb = ctx.createConvolver();
-  A.reverb.buffer = makeImpulse(ctx);
-  const revOut = ctx.createGain();
-  revOut.gain.value = 0.55;
-  A.reverb.connect(revOut).connect(A.master);
-
-  for (const name of ['music', 'sfx', 'voice', 'amb']) {
-    const g = ctx.createGain();
-    g.connect(A.master);
-    A.bus[name] = g;
+    ctx = new AC({ latencyHint: 'interactive' });
+    A.ctx = ctx;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3.5;
+    comp.attack.value = 0.004; comp.release.value = 0.25;
+    A.master = ctx.createGain();
+    A.master.gain.value = 0.9;
+    A.master.connect(comp).connect(ctx.destination);
+    A.reverb = ctx.createConvolver();
+    A.reverb.buffer = makeImpulse(ctx);
+    const revOut = ctx.createGain();
+    revOut.gain.value = 0.55;
+    A.reverb.connect(revOut).connect(A.master);
+    for (const name of ['music', 'sfx', 'voice', 'amb']) {
+      const g = ctx.createGain();
+      g.connect(A.master);
+      A.bus[name] = g;
+    }
+    A.musicDuck = ctx.createGain();
+    A.musicDuck.connect(A.bus.music);
+    A.musicFade = ctx.createGain();
+    A.musicFade.connect(A.musicDuck);
+    A.noise = makeNoise(ctx);
+    applyVolumes(true);
+    A.error = null;
+    resetWatch();
+    unlockBuffer(ctx);
+    resumeAudio(true);
+    return ctx;
+  } catch (err) {
+    A.error = String(err);
+    disposeAudio();
+    return null;
   }
-  A.musicDuck = ctx.createGain();
-  A.musicDuck.connect(A.bus.music);
-  A.musicFade = ctx.createGain();
-  A.musicFade.connect(A.musicDuck);
-  A.noise = makeNoise(ctx);
-  applyVolumes(true);
-
-  // Unsichtbar → pausieren (Akku, und keine Musik aus der Hosentasche).
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) ctx.suspend().catch(() => {});
-    else resumeAudio();
-  });
-  // Ein winziger stiller Puffer entsperrt ältere iOS-Versionen zuverlässig.
-  const s = ctx.createBufferSource();
-  s.buffer = ctx.createBuffer(1, 1, 22050);
-  s.connect(ctx.destination);
-  s.start(0);
-  resumeAudio();
-  return ctx;
 }
 
-export function resumeAudio() {
-  if (A.ctx && A.ctx.state !== 'running' && !document.hidden) A.ctx.resume().catch(() => {});
+/** Auch bei unterbrochenem Audio niemals auf ein bereits ausstehendes resume() warten:
+ * bei Safari muss der Aufruf direkt im nächsten echten Touch-/Click-Ereignis erfolgen. */
+export function resumeAudio(gesture = false) {
+  const ctx = A.ctx;
+  if (!ctx || document.hidden || ctx.state === 'closed') return;
+  watchClock();
+  if (gesture) {
+    playbackSession();
+    if (ctx.state !== 'running' || performance.now() - lastProgress > 1500) {
+      if (!firstAttempt) firstAttempt = performance.now();
+      unlockBuffer(ctx);
+    }
+  }
+  if (ctx.state !== 'running' || (gesture && performance.now() - lastProgress > 1500)) {
+    try {
+      ctx.resume().then(() => { if (ctx === A.ctx) A.error = null; }).catch(err => {
+        if (ctx === A.ctx) A.error = String(err);
+      });
+    } catch (err) { A.error = String(err); }
+  }
 }
+
+// Nur nach erfolglosem Wiederanlauf und einem weiteren echten Tipp neu aufbauen;
+// keine Schleife im Hintergrund, kein dauerndes Erzeugen neuer AudioContexts.
+export function needsAudioRecovery() {
+  if (!A.ctx || document.hidden) return false;
+  if (A.ctx.state === 'closed') return true;
+  watchClock();
+  const t = performance.now();
+  return !!firstAttempt && t - firstAttempt > 2400 && t - lastProgress > 2400;
+}
+
+export function disposeAudio() {
+  const old = A.ctx;
+  A.ctx = null;
+  A.bus = {};
+  A.master = A.reverb = A.noise = A.musicDuck = A.musicFade = null;
+  A.pluckCache.clear();
+  if (old && old.state !== 'closed') {
+    try { old.close().catch(() => {}); } catch (_) {}
+  }
+  resetWatch();
+}
+
+export function audioStatus() {
+  watchClock();
+  return { state: A.ctx?.state || 'not-initialized', clock: A.ctx?.currentTime || 0,
+    stalled: !!A.ctx && !document.hidden && performance.now() - lastProgress > 2400,
+    session: navigator.audioSession?.state || 'unknown', error: A.error, recoveries: A.recoveries };
+}
+
+// Listener nur einmal installieren, nicht bei jedem Neuaufbau des Kontextes.
+function foreground() { resetWatch(); resumeAudio(); }
+document.addEventListener('visibilitychange', () => {
+  resetWatch();
+  const ctx = A.ctx;
+  if (document.hidden && ctx?.state === 'running') {
+    ctx.suspend().then(() => {
+      if (A.ctx === ctx && !document.hidden) resumeAudio();
+    }).catch(() => {});
+  } else if (!document.hidden) resumeAudio();
+});
+window.addEventListener('pageshow', foreground);
+window.addEventListener('focus', foreground);
 
 export function setVolumes(vol, muted) {
   Object.assign(A.vol, vol || {});
