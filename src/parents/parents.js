@@ -4,12 +4,13 @@
 // Keine Statistiken, keine Überwachung: nur Einstellungen, die das Erlebnis gestalten.
 import { settings, update, resetAll, INSTRUMENTS } from '../core/settings.js';
 import { setVolumes, note, audio, audioStatus } from '../core/audio.js';
+import { openAudioCenter } from './audiocenter.js';
 import { say } from '../core/voice.js';
 import { PLACES } from '../core/registry.js';
 import { STAGES, AREAS, describe } from '../core/stages.js';
 import { listPictures, deletePicture, clearPictures } from '../core/store.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.1.1';
 
 const WORDS = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
 const INSTRUMENT_NAMES = {
@@ -18,6 +19,7 @@ const INSTRUMENT_NAMES = {
 };
 const urls = [];
 let moreOpen = false;
+let lastScroll = null; // Scrollstand beim Wechsel in die Audio-Hilfe
 
 const el = () => document.getElementById('parents');
 let ctx = null;
@@ -91,7 +93,8 @@ const LEVEL_NAMES = {
 function panel() {
   const s = settings();
   const locked = ctx?.isLocked?.();
-  const scroll = el().querySelector('.p-card')?.scrollTop || 0;
+  const scroll = lastScroll ?? (el().querySelector('.p-card')?.scrollTop || 0);
+  lastScroll = null;
   const stage = STAGES.find(x => x.id === s.stage) || STAGES[0];
   el().innerHTML = `<div class="p-card">
     <div class="p-head"><div><h1>Elternbereich</h1><p class="muted">Tupfelland ${VERSION} · alle Daten bleiben auf diesem Gerät</p></div><button class="p-close" aria-label="Schließen">×</button></div>
@@ -105,7 +108,8 @@ function panel() {
     <div class="p-row"><label>Geräusche</label>${slider('sfx', s.vol.sfx, s.muted.sfx)}</div>
     <div class="p-row"><label>Sprache</label>${slider('voice', s.vol.voice, s.muted.voice)}</div>
     <p class="muted">Schalter aus = stumm. Die Lautstärke regeln Sie auch mit den Tasten am iPad.</p>
-    <div class="p-row"><label>Ton prüfen / neu starten<br><span class="muted" data-audio-status>Tippen, falls Tupfelland stumm bleibt.</span></label><button class="p-btn" data-act="audio-test">Ton testen</button></div>
+    <div class="p-row"><label>Ton prüfen<br><span class="muted" data-audio-status>Spielt einen kurzen Klang und „Hallo“.</span></label><button class="p-btn" data-act="audio-test">Ton testen</button></div>
+    <div class="p-row"><label>Audio-Hilfe<br><span class="muted" style="font-weight:400">Diagnose, Ton-Tests und Reparatur, falls Tupfelland stumm bleibt</span></label><button class="p-btn primary" data-act="audio-center">Öffnen</button></div>
 
     <h2>Spielzeit</h2>
     <div class="p-row"><label>Begrenzen auf</label>${seg('limitMin', [[0, 'Aus'], [10, '10 Min'], [15, '15 Min'], [20, '20 Min'], [30, '30 Min'], [45, '45 Min']], s.limitMin)}</div>
@@ -171,15 +175,23 @@ function panel() {
   const root = el();
   root.querySelectorAll('.p-close, [data-act=close]').forEach(b => b.onclick = close);
 
+  root.querySelector('[data-act=audio-center]').onclick = () => {
+    const card = root.querySelector('.p-card');
+    lastScroll = card ? card.scrollTop : 0;
+    openAudioCenter(root, { version: VERSION, back: () => panel(), onRebuild: () => ctx?.onAudioReset?.(), onResume: () => ctx?.onAudioResume?.() });
+  };
   root.querySelector('[data-act=audio-test]').onclick = () => {
-    ctx?.onAudioReset?.();
+    // Nur freigeben – die Engine wird hier nicht mehr jedes Mal neu aufgebaut.
+    ctx?.onAudioResume?.();
     const status = root.querySelector('[data-audio-status]');
     note('C5', { inst: 'glock' });
     say('tupf_hallo');
     setTimeout(() => {
       const a = audioStatus(), s = settings();
       const active = ['music', 'sfx', 'voice'].filter(k => !s.muted[k] && s.vol[k] > 0);
-      status.textContent = `Audio: ${a.state}${a.stalled ? ' (Uhr steht)' : ''} · aktive Kanäle: ${active.length}/3 · Neustarts: ${a.recoveries}${a.error ? ' · ' + a.error : ''}`;
+      status.textContent = a.state === 'running' && !a.stalled
+        ? `Ton läuft · aktive Kanäle: ${active.length}/3${active.length < 3 ? ' (Schalter oben prüfen)' : ''}`
+        : `Ton gestört (${a.state}) – bitte die Audio-Hilfe öffnen.`;
     }, 500);
   };
   root.querySelectorAll('[data-vol]').forEach(r => {

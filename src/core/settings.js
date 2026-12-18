@@ -57,9 +57,52 @@ function merge(base, over) {
   return out;
 }
 
+/**
+ * Prüft die Ton-Einstellungen und ersetzt nur ungültige Werte (z. B. aus älteren Versionen,
+ * abgebrochenem Speichern oder fremden Werten wie "0.5" als Text, null, NaN).
+ * Gültige persönliche Werte bleiben unverändert. Gibt die Liste der Reparaturen zurück.
+ */
+export function sanitizeAudio(st) {
+  const fixed = [];
+  if (!st.vol || typeof st.vol !== 'object' || Array.isArray(st.vol)) { st.vol = clone(DEFAULTS.vol); fixed.push('Lautstärken fehlten'); }
+  if (!st.muted || typeof st.muted !== 'object' || Array.isArray(st.muted)) { st.muted = clone(DEFAULTS.muted); fixed.push('Stummschaltung fehlte'); }
+  for (const k of Object.keys(DEFAULTS.vol)) {
+    let v = st.vol[k];
+    if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v)) v = +v;
+    if (typeof v !== 'number' || !Number.isFinite(v)) { st.vol[k] = DEFAULTS.vol[k]; fixed.push(`Lautstärke ${k} ungültig`); }
+    else if (v < 0 || v > 1) { st.vol[k] = Math.min(1, Math.max(0, v)); fixed.push(`Lautstärke ${k} außerhalb 0–100 %`); }
+    else st.vol[k] = v;
+    const m = st.muted[k];
+    if (typeof m !== 'boolean') { st.muted[k] = m === 'true' || m === 1 ? true : false; fixed.push(`Stummschaltung ${k} ungültig`); }
+  }
+  for (const k of Object.keys(st.vol)) if (!(k in DEFAULTS.vol)) { delete st.vol[k]; fixed.push(`unbekannter Lautstärke-Eintrag ${k}`); }
+  for (const k of Object.keys(st.muted)) if (!(k in DEFAULTS.muted)) { delete st.muted[k]; fixed.push(`unbekannter Stumm-Eintrag ${k}`); }
+  for (const k of ['bookAutoRead', 'bookAutoTurn', 'bookText']) {
+    if (typeof st[k] !== 'boolean') { st[k] = DEFAULTS[k]; fixed.push(`${k} ungültig`); }
+  }
+  if (!st.books || typeof st.books !== 'object' || Array.isArray(st.books)) { st.books = {}; fixed.push('Lesezeichen-Liste ungültig'); }
+  return fixed;
+}
+
+/** Ergebnis der Prüfung beim Laden (für den Diagnosebericht). */
+export const loadReport = { fixed: [], storage: 'ok', size: 0 };
+
 let state = (() => {
-  try { return merge(DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); }
-  catch (_) { return clone(DEFAULTS); }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (_) { loadReport.storage = 'nicht verfügbar'; }
+  loadReport.size = raw ? raw.length : 0;
+  let parsed = {};
+  if (raw) {
+    try { parsed = JSON.parse(raw); } catch (_) { loadReport.storage = 'beschädigt'; parsed = {}; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { loadReport.storage = 'beschädigt'; parsed = {}; }
+  }
+  const st = merge(DEFAULTS, parsed);
+  loadReport.fixed = sanitizeAudio(st);
+  if (loadReport.fixed.length && raw && loadReport.storage === 'ok') {
+    // Nur die reparierten Ton-Werte zurückschreiben; alle anderen Einträge bleiben, wie sie sind.
+    try { localStorage.setItem(KEY, JSON.stringify({ ...parsed, ...st })); } catch (_) {}
+  }
+  return st;
 })();
 
 const listeners = new Set();
@@ -73,6 +116,24 @@ export function update(fn) {
 }
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+/** Nur die Ton-Einstellungen auf Standard – Spielstände, Bücher, Bilder bleiben. */
+export function resetAudioSettings() {
+  update(st => { st.vol = clone(DEFAULTS.vol); st.muted = clone(DEFAULTS.muted); });
+}
+export const audioDefaults = () => ({ vol: clone(DEFAULTS.vol), muted: clone(DEFAULTS.muted) });
+
+/** Prüft und repariert die gespeicherten Ton-Einstellungen. Gibt die Reparaturen zurück. */
+export function repairAudioSettings() {
+  let fixed = [];
+  update(st => { fixed = sanitizeAudio(st); });
+  return fixed;
+}
+
+/** Liest die gespeicherte Fassung direkt aus dem Speicher (zur Prüfung, ob Speichern klappt). */
+export function storedSnapshot() {
+  try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return undefined; }
+}
 
 export function resetAll() {
   state = clone(DEFAULTS);

@@ -76,6 +76,7 @@ Die Hintergründe stehen in [docs/KONZEPT.md](docs/KONZEPT.md).
 Das kleine Zahnrad oben rechts **1,5 Sekunden gedrückt halten** und danach drei als Wörter geschriebene Zahlen eintippen. Einstellbar sind:
 
 - **Klang**: Musik, Geräusche und Stimme getrennt regeln und einzeln stummschalten.
+- **Audio-Hilfe** (seit 2.1.1): Statusanzeige, Ton-Tests für Sprache, Musik, Instrumente und Geräusche, „Automatisch reparieren“, Dateiprüfung und ein kopierbarer technischer Bericht. Sie löscht nie Spielstände, Geschichten oder Bilder. Hintergründe stehen in [docs/AUDIO.md](docs/AUDIO.md#audio-freigabe-fehlerbehebung-und-audio-hilfe-version-211).
 - **Spielzeit** begrenzen (10–45 Minuten). Danach geht Tupf schlafen, und die Welt bleibt ruhig, bis ein Erwachsener sie freigibt.
 - **Entwicklungsstufe** global oder je Bereich, mit einer verständlichen Anzeige, was gerade angeboten wird. Das Mitwachsen lässt sich an- und ausschalten.
 - **Bereiche** ein- und ausblenden.
@@ -121,9 +122,9 @@ Ein neues Bilderbuch ist ein Modul in `src/books/` (Format in `src/books/kit.js`
 
 ```bash
 npm start                       # lokaler Server auf Port 8080 (zeigt auch die LAN-Adresse fürs iPad)
-npm run build                   # sw.js neu erzeugen (nach JEDER Änderung an Dateien der App)
+npm run build                   # sw.js und die Audio-Prüfliste neu erzeugen (nach JEDER Änderung an Dateien der App)
 npm run check                   # prüft, ob sw.js aktuell ist
-npm install && npm test         # End-to-End-Tests (Chromium)
+npm install && npm test         # Build-Prüfung, Audio-Regression, Audio-Hilfe und End-to-End-Tests (Chromium)
 BROWSER=webkit npm test         # dieselben Tests in WebKit (Safari-Engine)
 ```
 

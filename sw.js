@@ -1,7 +1,7 @@
 // AUTOMATISCH ERZEUGT von tools/build.mjs – nicht von Hand bearbeiten.
 // Offline-Strategie: Beim Installieren wird alles Nötige in den Cache gelegt
-// (ca. 9867 KB). Danach kommt alles aus dem Cache – schnell und ohne Internet.
-const CACHE = 'tupfelland-0884df31c4';
+// (ca. 9936 KB). Danach kommt alles aus dem Cache – schnell und ohne Internet.
+const CACHE = 'tupfelland-4295fcea5e';
 const ASSETS = [
  "./",
  "index.html",
@@ -25,6 +25,7 @@ const ASSETS = [
  "src/books/stern.js",
  "src/books/tupfen.js",
  "src/core/ambience.js",
+ "src/core/audio-manifest.js",
  "src/core/audio.js",
  "src/core/fx.js",
  "src/core/music.js",
@@ -41,6 +42,7 @@ const ASSETS = [
  "src/core/voice.js",
  "src/core/world.js",
  "src/main.js",
+ "src/parents/audiocenter.js",
  "src/parents/parents.js",
  "src/scenes/abc.js",
  "src/scenes/buch.js",
@@ -589,7 +591,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // Reparatur aus der Audio-Hilfe: frische Kopie direkt vom Server, am Cache vorbei.
+  if (url.searchParams.has('tupfel-fresh')) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

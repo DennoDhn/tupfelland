@@ -1,4 +1,4 @@
-# Qualitätssicherung (Version 2.0 bis 2.1)
+# Qualitätssicherung (Version 2.0 bis 2.1.1)
 
 **Kurz gesagt:** Alles wurde automatisch in **Chromium** und in **WebKit** (der Browser-Engine von Safari) unter Linux geprüft, in drei iPad-Bildschirmgrößen und mit simulierter Touch-Eingabe. **Auf einem echten iPad wurde nichts getestet**, und **niemand hat die Klänge angehört**. Die Tabelle unten trennt das genau.
 
@@ -109,3 +109,35 @@ WebKit ließ sich in der Entwicklungsumgebung nicht installieren. Deshalb läuft
 5. Seite 8 (Steine antippen), 12 (Glühwürmchen), 17 (Tupfen zurück): Reagiert alles sofort?
 6. App schließen, neu öffnen: Öffnet das Buch an der richtigen Seite?
 7. Gerät sperren und entsperren, während vorgelesen wird: Kommt der Ton zurück? (Hotfix 2.0.1)
+
+## Audio-Reparatur 2.1.1
+
+Fehlerursache und Änderungen: [AUDIO.md → Audio-Freigabe, Fehlerbehebung und Audio-Hilfe](AUDIO.md#audio-freigabe-fehlerbehebung-und-audio-hilfe-version-211).
+
+| Prüfung | Wie | Echtes Gerät? |
+|---|---|---|
+| Schalter im Elternbereich reagieren in WebKit nicht (Ursache) | Messskript in der CI, Playwright **WebKit**: Checkbox 12 × 12 px, Tipp ohne Wirkung. Danach behoben. | nein, WebKit unter Linux |
+| Jeder Ton-Schalter schaltet per Fingertipp in seiner sichtbaren Mitte, Engine-Pegel und Speicher folgen. Ebenso „Ruhiger Modus“. | `tests/audio-center.mjs`, Chromium **und WebKit**, Touch-Emulation | nein |
+| Kaputter Speicherstand (`null`, Text, falsche Typen) wird beim Start repariert; Lesezeichen, Fortschritt, Stufe und Obstgarten-Runden bleiben | `tests/audio-center.mjs` + `tests/audio-recovery.mjs` | nein |
+| Kein Neuaufbau bei laufendem Ton oder bei vielen Berührungen; kein Eingriff in die Audio-Sitzung während Wiedergabe | `tests/audio-recovery.mjs` (simulierter Kontext) + Browser-Test | nein |
+| Blockierte/eingefrorene Engine: Neuaufbau erst nach 2 Versuchen und 3 s, höchstens alle 15 s, höchstens 3 Mal; ein geschlossener Kontext wird immer ersetzt | `tests/audio-recovery.mjs` | nein, simuliert |
+| Hintergrund → pausiert; Vordergrund → läuft wieder; App-Neustart übernimmt gespeicherte Einstellungen | Browser-Test (Sichtbarkeit simuliert, Reload) | nein |
+| Ton-Tests Sprache, Musik, Instrumente, Geräusche messen ein Signal am Kanal; ein stummer Kanal wird verständlich gemeldet | Browser-Test (Analyser-Messung) | nein – **niemand hat zugehört** |
+| Automatisch reparieren: Ton wieder an, Engine läuft, Spielstände unverändert | Browser-Test | nein |
+| Klang-Engine neu starten / Ton freigeben nach `suspend()` | Browser-Test | nein |
+| Ton-Einstellungen zurücksetzen behält Lesezeichen und Stufe | Browser-Test + Node-Test | nein |
+| Dateiprüfung: alle 514 Audiodateien ok; eine fehlende Datei (Server 404) wird erkannt; eine beschädigte Datei im Offline-Speicher wird erkannt, durch eine geprüfte Kopie ersetzt und ist danach offline verfügbar; der Cache wird nicht verkleinert | Browser-Test mit und ohne Service Worker | nein |
+| Diagnosebericht mit Engine-Zustand und Protokoll, ohne Spielstände; Kopieren | Browser-Test | nein |
+| Neuer Service Worker: Neuladen nur im Hintergrund oder auf Start/Karte | Code-Prüfung; nicht automatisiert getestet (Playwright kann kein echtes Update im Hintergrund nachstellen) | nein |
+| Alle bisherigen Prüfungen (Orte, Bilderbuch, Offline …) | `tests/e2e.mjs`, Chromium und WebKit | nein |
+
+**Nicht prüfbar ohne echtes Gerät:** ob auf dem iPad der Familie tatsächlich wieder Ton aus dem Lautsprecher kommt; das Verhalten bei Anruf, Siri, Bluetooth-Wechsel, Sperren/Entsperren und Stummschalter; welche der Kandidaten-Ursachen dort gegriffen hat. Das zeigt der Diagnosebericht.
+
+### Geräte-Checkliste nach dem Update auf 2.1.1
+
+1. Tupfelland vom Home-Bildschirm öffnen und einmal auf Start oder Karte gehen. Ist das Update noch nicht da: App schließen (nach oben wischen) und neu öffnen. Im Elternbereich muss „Tupfelland 2.1.1“ stehen.
+2. Elternbereich → Klang: alle drei Schalter an- und ausschalten. Sie sollten sichtbar umspringen.
+3. Audio-Hilfe öffnen → „Automatisch reparieren“. Danach nacheinander die vier Ton-Tests antippen und **hinhören**.
+4. Kommt trotz grüner Tests kein Ton: Lautstärketasten, Kontrollzentrum (Stumm/Fokus), Bluetooth-Kopfhörer prüfen.
+5. Bleibt es still: „Bericht erstellen“ → „Kopieren“ und den Bericht schicken.
+6. Gerät sperren und entsperren, App wechseln, zurückkehren: Kommt der Ton spätestens nach einer Berührung zurück?

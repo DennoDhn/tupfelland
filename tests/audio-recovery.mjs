@@ -1,4 +1,4 @@
-// Regressionstests für den Audio-Lebenszyklus. Simuliert iPadOS-Zustände;
+// Regressionstests für den Audio-Lebenszyklus (Node, ohne Browser). Simuliert iPadOS-Zustände;
 // keine Aussage über die tatsächliche Tonausgabe der Hardware.
 import assert from 'node:assert/strict';
 let time = 100;
@@ -7,7 +7,9 @@ globalThis.setInterval = () => 0;
 const doc = new EventTarget(); doc.hidden = false;
 globalThis.document = doc;
 const win = new EventTarget(); globalThis.window = win;
-Object.defineProperty(globalThis, 'navigator', { value: { audioSession: { type: 'auto', state: 'active' } }, configurable: true });
+let sessionType = 'auto', sessionWrites = 0;
+const audioSession = { state: 'active', get type() { return sessionType; }, set type(v) { sessionWrites++; sessionType = v; } };
+Object.defineProperty(globalThis, 'navigator', { value: { audioSession, userAgent: 'test', maxTouchPoints: 5 }, configurable: true });
 let contexts = 0;
 class Param {
   value = 1;
@@ -35,34 +37,91 @@ class Context {
   close() { this.state = 'closed'; return Promise.resolve(); }
 }
 win.AudioContext = Context;
-const { audio, initAudio, resumeAudio, needsAudioRecovery, disposeAudio, audioStatus, setVolumes } = await import('../src/core/audio.js');
+const { audio, initAudio, resumeAudio, needsAudioRecovery, disposeAudio, audioStatus, setVolumes, audioLog } = await import('../src/core/audio.js');
+
+// 1. Anlegen: genau ein Kontext, Audio-Sitzung VOR dem Anlegen auf „playback“.
 const ctx = initAudio();
-assert.equal(ctx.state, 'running'); assert.equal(navigator.audioSession.type, 'playback');
-assert.equal(contexts, 1);
+assert.equal(ctx.state, 'running'); assert.equal(sessionType, 'playback'); assert.equal(sessionWrites, 1);
+assert.equal(contexts, 1); assert.equal(initAudio(), ctx, 'zweites initAudio liefert denselben Kontext');
+
+// 2. Lautstärken; ungültige Werte (alte/kaputte Speicherstände) werden ignoriert.
 setVolumes({ sfx: 0.5 }, { music: true });
 assert.equal(audio.bus.sfx.gain.value, 0.25); assert.equal(audio.bus.music.gain.value, 0);
-// Hintergrund/Vordergrund und echte Touch-Freigabe.
+setVolumes({ sfx: NaN, music: 'laut', voice: 7 }, { voice: 'ja', sfx: null });
+assert.equal(audio.vol.sfx, 0.5); assert.equal(audio.vol.music, 0.5); assert.equal(audio.vol.voice, 1);
+assert.equal(audio.muted.voice, false); assert.equal(audio.muted.music, true);
+setVolumes({}, { music: false });
+
+// 3. Läuft der Kontext, fasst eine Berührung nichts an (kein resume, keine Sitzungsänderung).
+ctx.currentTime = 0.5; const r0 = ctx.resumes, w0 = sessionWrites;
+for (let i = 0; i < 20; i++) { time += 300; ctx.currentTime += 0.3; resumeAudio(true); }
+assert.equal(ctx.resumes, r0); assert.equal(sessionWrites, w0);
+assert.equal(needsAudioRecovery(), false);
+
+// 4. Hintergrund/Vordergrund.
 doc.hidden = true; doc.dispatchEvent(new Event('visibilitychange')); assert.equal(ctx.state, 'suspended');
+assert.equal(needsAudioRecovery(), false, 'im Hintergrund nie erneuern');
 doc.hidden = false; doc.dispatchEvent(new Event('visibilitychange')); assert.equal(ctx.state, 'running');
-ctx.state = 'interrupted'; navigator.audioSession.type = 'auto'; resumeAudio(true);
-assert.equal(ctx.state, 'running'); assert.equal(navigator.audioSession.type, 'playback');
-// Ein laufender Kontext mit eingefrorener Uhr und erfolglosem resume() muss erneuert werden.
-ctx.fail = true; time += 2000; resumeAudio(true); time += 2600;
-assert.equal(audioStatus().stalled, true); assert.equal(needsAudioRecovery(), true);
-disposeAudio(); assert.equal(ctx.state, 'closed'); const fresh = initAudio();
-assert.notEqual(fresh, ctx); assert.equal(fresh.state, 'running');
-assert.equal(audio.bus.music.gain.value, 0); assert.equal(audio.bus.sfx.gain.value, 0.25);
+
+// 5. Unterbrechung (Anruf/Siri): Freigabe in der Berührung, Sitzung darf jetzt korrigiert werden.
+ctx.state = 'interrupted'; sessionType = 'auto'; resumeAudio(true);
+assert.equal(ctx.state, 'running'); assert.equal(sessionType, 'playback');
+time += 200; ctx.currentTime += 0.2; audioStatus(); // Uhr läuft wieder
+
+// 6. Eingefrorene Uhr + erfolgloses resume: erst nach ≥ 2 Versuchen und > 3 s erneuern.
+ctx.fail = true; time += 2000; resumeAudio(true);
+assert.equal(audioStatus().stalled, false); assert.equal(needsAudioRecovery(), false);
+time += 1000; resumeAudio(true); assert.equal(needsAudioRecovery(), false, 'noch keine 3 s blockiert');
+time += 2500; assert.equal(audioStatus().stalled, true); assert.equal(needsAudioRecovery(), true);
+disposeAudio('Test', true); assert.equal(ctx.state, 'closed');
+const fresh = initAudio();
+assert.notEqual(fresh, ctx); assert.equal(fresh.state, 'running'); assert.equal(audio.autoRebuilds, 1);
+assert.equal(audio.bus.sfx.gain.value, 0.25, 'Lautstärken gelten auch für die neue Engine');
+
+// 7. Uhr läuft wieder → Versuchszähler zurück, keine Erneuerung.
 fresh.currentTime = 1; time += 3000; assert.equal(needsAudioRecovery(), false);
-// Ein permanent unterbrochener Kontext wird ebenfalls erkannt, aber nicht sofort ersetzt.
-fresh.state = 'interrupted'; fresh.fail = true; resumeAudio(true);
-assert.equal(needsAudioRecovery(), false); time += 2600; assert.equal(needsAudioRecovery(), true);
-fresh.state = 'closed'; assert.equal(needsAudioRecovery(), true);
-disposeAudio(); initAudio();
-// Fehlgeschlagene Instrumenten-Downloads dürfen nicht dauerhaft als geladen gelten.
+
+// 8. Mindestabstand 15 s zwischen automatischen Erneuerungen, höchstens drei je Sitzung.
+const block = c => { c.fail = true; c.state = 'interrupted'; resumeAudio(true); time += 1000; resumeAudio(true); time += 3200; };
+time = 10000; // Abstand zur letzten Erneuerung (bei ~5600) noch < 15 s
+block(fresh); assert.equal(needsAudioRecovery(), false, 'Mindestabstand');
+time += 15000; assert.equal(needsAudioRecovery(), true);
+disposeAudio('Test', true); let c3 = initAudio();
+time += 16000; block(c3); assert.equal(needsAudioRecovery(), true);
+disposeAudio('Test', true); const c4 = initAudio(); assert.equal(audio.autoRebuilds, 3);
+time += 16000; block(c4); assert.equal(needsAudioRecovery(), false, 'höchstens drei automatische Erneuerungen');
+// Ein geschlossener Kontext kann nie Ton geben – er wird immer ersetzt.
+c4.state = 'closed'; assert.equal(needsAudioRecovery(), true);
+disposeAudio('Test'); initAudio();
+assert.ok(audioLog().some(l => l.includes('angelegt')), 'Protokoll führt Buch');
+
+// 9. Fehlgeschlagene Instrumenten-Downloads dürfen nicht dauerhaft als geladen gelten.
 let fail = true;
 globalThis.fetch = async () => ({ ok: !fail, arrayBuffer: async () => new ArrayBuffer(16) });
 const samples = await import('../src/core/samples.js');
 assert.equal(await samples.loadInstrument('klavier'), null); assert.equal(samples.isLoaded('klavier'), false);
 fail = false; const loaded = await samples.loadInstrument('klavier');
 assert.ok(loaded.buffers.length); assert.equal(samples.isLoaded('klavier'), true);
-console.log('Audio-Regression: Freigabe, Vordergrund, Unterbrechung, eingefrorene Uhr, geschlossener Kontext, Einstellungen und Sample-Wiederholung OK.');
+
+// 10. Gespeicherte Einstellungen aus älteren/kaputten Ständen: nur ungültige Ton-Werte ersetzen.
+const store = {
+  'tupfelland.v1': JSON.stringify({
+    vol: { music: 'abc', sfx: '0.4', voice: 3 }, muted: { music: 'yes', sfx: null, voice: true, alt: 1 },
+    books: { tupfen: 5 }, progress: { wiese: { pos: 2 } }, stage: 'staunen', bookAutoRead: 'ja', unbekannt: 1,
+  }),
+};
+globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+const S = await import('../src/core/settings.js');
+const s = S.settings();
+assert.deepEqual(s.vol, { music: 0.5, sfx: 0.4, voice: 1 });
+assert.deepEqual(s.muted, { music: false, sfx: false, voice: true });
+assert.equal(s.bookAutoRead, true);
+assert.deepEqual(s.books, { tupfen: 5 }); assert.deepEqual(s.progress, { wiese: { pos: 2 } }); assert.equal(s.stage, 'staunen');
+assert.ok(S.loadReport.fixed.length >= 4);
+const saved = JSON.parse(store['tupfelland.v1']);
+assert.deepEqual(saved.vol, s.vol, 'Reparatur wurde gespeichert'); assert.deepEqual(saved.books, { tupfen: 5 });
+S.resetAudioSettings();
+assert.deepEqual(S.settings().vol, { music: 0.5, sfx: 0.8, voice: 1 }); assert.equal(S.settings().muted.voice, false);
+assert.deepEqual(S.settings().books, { tupfen: 5 }, 'Ton-Reset behält Lesezeichen'); assert.equal(S.settings().stage, 'staunen');
+assert.deepEqual(S.repairAudioSettings(), []);
+console.log('Audio-Regression: Anlegen, keine Eingriffe bei laufendem Ton, Vordergrund, Unterbrechung, begrenzte Erneuerung, geschlossener Kontext, Einstellungen-Reparatur und Sample-Wiederholung OK.');

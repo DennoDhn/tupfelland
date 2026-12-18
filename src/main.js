@@ -1,6 +1,6 @@
 // Tupfelland – Einstiegspunkt: Router, Übergänge, Navigation, Leerlauf-Hinweise, Spielzeit.
 import { installDefs } from './art/defs.js';
-import { initAudio, resumeAudio, disposeAudio, needsAudioRecovery, setVolumes, sfx, audio } from './core/audio.js';
+import { initAudio, resumeAudio, disposeAudio, needsAudioRecovery, setVolumes, sfx, audio, logAudio } from './core/audio.js';
 import { playTheme, resumeTheme, stopMusic } from './core/music.js';
 import { setAmbience, stopAmbience } from './core/ambience.js';
 import { say, stopVoice, preload } from './core/voice.js';
@@ -49,25 +49,36 @@ function applyAudioSettings() {
   document.body.classList.toggle('calm', s.calm);
 }
 
-function ensureAudio(force = false) {
-  if (audio.ctx && (force || needsAudioRecovery())) {
-    // Laufende Quellen beenden, bevor ihr alter Kontext geschlossen wird.
-    stopVoice();
-    stopMusic();
-    stopAmbience();
-    disposeAudio();
-    audio.recoveries++;
-  }
+// Ereignisse, die iOS/iPadOS und Android als echte Benutzeraktion für Ton anerkennen.
+// pointerdown gehört bei Fingerberührung NICHT dazu: dort wird höchstens angelegt, nie ersetzt.
+const ACTIVATION = new Set(['pointerup', 'touchend', 'click', 'keydown']);
+
+/** Startet die Musik/Atmosphäre der aktuellen Szene in einer (neuen) Engine. */
+function restartSceneSound() {
+  const cur = app.current && SCENES[app.current.name];
+  if (cur) {
+    playTheme(cur.theme(phase()));
+    setAmbience(cur.amb, phase() === 'night');
+  } else resumeTheme();
+}
+
+/** Ersetzt die Klang-Engine vollständig (nur in einer Benutzeraktion aufrufen). */
+function rebuildAudio(reason = 'manuell', auto = false) {
+  stopVoice();
+  stopMusic();
+  stopAmbience();
+  disposeAudio(reason, auto);
+  audio.recoveries++;
+  if (initAudio()) { applyAudioSettings(); restartSceneSound(); return true; }
+  return false;
+}
+
+function ensureAudio(type = 'click') {
+  const activation = ACTIVATION.has(type);
+  if (audio.ctx && activation && needsAudioRecovery()) { rebuildAudio('blockiert/eingefroren', true); return; }
   if (!audio.ctx) {
-    if (initAudio()) {
-      applyAudioSettings();
-      const cur = app.current && SCENES[app.current.name];
-      if (cur) {
-        playTheme(cur.theme(phase()));
-        setAmbience(cur.amb, phase() === 'night');
-      } else resumeTheme();
-    }
-  } else resumeAudio(true);
+    if (initAudio()) { applyAudioSettings(); restartSceneSound(); }
+  } else resumeAudio(activation);
 }
 
 /* ------------------------------------------------------------ Szenen */
@@ -196,12 +207,12 @@ function unlock() {
 
 document.addEventListener('pointerdown', e => {
   app.lastTouch = performance.now();
-  ensureAudio();
+  ensureAudio('pointerdown');
   if (!e.target.closest('#parents')) touchRing(e.clientX, e.clientY);
 }, { capture: true });
 
 // Ältere iPadOS-Versionen entsperren Audio zuverlässiger beim Loslassen
-['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => ensureAudio(), { capture: true, passive: true }));
+['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, e => ensureAudio(e.type), { capture: true, passive: true }));
 
 // Kein Zoomen, kein Scrollen, kein Kontextmenü – das iPad bleibt ruhig in der Hand.
 ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu'].forEach(ev =>
@@ -227,7 +238,7 @@ btnHome.addEventListener('pointerdown', e => {
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / HOLD);
     ring.setAttribute('stroke-dasharray', `${(k * 100).toFixed(1)} 100`);
-    if (k >= 1) { reset(); openParents({ onClose: afterParents, onUnlock: unlock, onAudioReset: () => ensureAudio(true), isLocked: () => app.locked }); return; }
+    if (k >= 1) { reset(); openParents({ onClose: afterParents, onUnlock: unlock, onAudioReset: () => rebuildAudio('Elternbereich'), onAudioResume: () => ensureAudio('click'), isLocked: () => app.locked }); return; }
     raf = requestAnimationFrame(step);
   };
   const reset = () => { cancelAnimationFrame(raf); raf = 0; ring.setAttribute('stroke-dasharray', '0 100'); };
@@ -292,12 +303,45 @@ applyAudioSettings();
 requestPersistence();
 mount('start');
 
+// Service Worker: offline spielen. Ein Update wird im Hintergrund vollständig geladen und
+// erst übernommen, wenn die Seite neu geladen wird – aber nie mitten im Spiel: nur wenn die
+// App im Hintergrund ist oder das Kind gerade auf Start/Karte ist. So laufen nie alte und neue
+// Programmteile gemischt (eine Ursache für „plötzlich kein Ton nach dem Update“).
+let swReloadPending = false, swReloaded = false;
+function reloadForUpdate() {
+  if (swReloaded) return;
+  swReloaded = true;
+  logAudio('Neue Version übernommen – Seite wird neu geladen');
+  location.reload();
+}
+function maybeReloadForUpdate() {
+  if (!swReloadPending || app.busy) return;
+  const n = app.current?.name;
+  if (document.hidden || n === 'start' || n === 'map') reloadForUpdate();
+}
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadController = !!navigator.serviceWorker.controller;
+  try {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return; // allererste Installation: nichts neu laden
+      swReloadPending = true;
+      maybeReloadForUpdate();
+    });
+  } catch (_) {}
   window.addEventListener('load', () => {
     try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (_) { /* z. B. in eingebetteten Vorschauen */ }
   });
+  // Installierte PWAs werden auf iPad selten neu gestartet: beim Zurückkehren nach Updates sehen.
+  let lastCheck = performance.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { maybeReloadForUpdate(); return; }
+    if (performance.now() - lastCheck < 30 * 60 * 1000) return;
+    lastCheck = performance.now();
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  });
+  setInterval(maybeReloadForUpdate, 4000);
 }
 
 // Für automatisierte Tests
-window.__tupfelland = { go, app, settings, places: PLACES.map(p => p.id) };
+window.__tupfelland = { go, app, settings, places: PLACES.map(p => p.id), rebuildAudio };
 export { go, stopMusic, stopAmbience };

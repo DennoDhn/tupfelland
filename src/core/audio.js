@@ -54,30 +54,59 @@ function makeNoise(ctx) {
   return buf;
 }
 
-// Alle drei Tonkanäle hängen an einem AudioContext. iPadOS kann ihn beim
-// Sperren/Wechseln der App unterbrechen oder sogar mit eingefrorener Uhr melden.
-let lastClock = 0, lastProgress = 0, firstAttempt = 0;
+// ---------------------------------------------------------------- Lebenszyklus
+// Alle Tonkanäle hängen an EINEM AudioContext. Er wird bei der ersten Berührung angelegt und
+// danach möglichst nie ersetzt. Regeln (siehe docs/AUDIO.md, „Audio-Freigabe“):
+//  * Freigeben (resume) nur in echten Benutzeraktionen. iOS/iPadOS und Android zählen nur
+//    touchend/pointerup/click/keydown als Aktion, NICHT pointerdown bei Fingerberührung.
+//  * Die Audio-Sitzung („playback“, damit der Stummschalter nicht stört) wird nur VOR dem
+//    Anlegen eines Kontexts gesetzt – nie während Ton läuft (das kann iOS unterbrechen).
+//  * Ein steckengebliebener Kontext wird erst ersetzt, wenn er nach mindestens zwei echten
+//    Freigabeversuchen über 3 s nicht läuft – höchstens alle 15 s und höchstens dreimal je
+//    Sitzung automatisch. So entsteht nie eine Schleife, die laufenden Ton immer wieder abreißt.
+
+const LOG = [];
+/** Kurzes technisches Protokoll für den Diagnosebericht (keine persönlichen Daten). */
+export function logAudio(msg) {
+  LOG.push(`${(performance.now() / 1000).toFixed(1)} s  ${msg}`);
+  if (LOG.length > 80) LOG.shift();
+}
+export const audioLog = () => LOG.slice();
+
+const REBUILD_AFTER = 3000, REBUILD_GAP = 15000, MAX_AUTO_REBUILDS = 3;
+let lastClock = 0, lastProgress = 0, blockedSince = 0, attempts = 0;
+let lastRebuild = -Infinity;
+A.autoRebuilds = 0;
+A.generation = 0;
+
 function resetWatch() {
   lastClock = A.ctx?.currentTime || 0;
   lastProgress = performance.now();
-  firstAttempt = 0;
+  blockedSince = 0;
+  attempts = 0;
 }
 function watchClock() {
   if (!A.ctx || document.hidden) { resetWatch(); return; }
   if (A.ctx.currentTime > lastClock + 0.001) {
     lastClock = A.ctx.currentTime;
     lastProgress = performance.now();
-    firstAttempt = 0;
+    blockedSince = 0;
+    attempts = 0;
   }
 }
 setInterval(watchClock, 500);
+
+/** Apple-Touchgerät (iPhone, iPad – auch iPadOS, das sich als Mac ausgibt). */
+export const isAppleTouch = () => /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
+  (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
 
 function playbackSession() {
   try {
     if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
       navigator.audioSession.type = 'playback';
+      logAudio('Audio-Sitzung auf „playback“ gestellt');
     }
-  } catch (_) { /* auf älteren iPads optional */ }
+  } catch (err) { logAudio('Audio-Sitzung nicht änderbar: ' + err); }
 }
 function unlockBuffer(ctx) {
   try {
@@ -89,27 +118,52 @@ function unlockBuffer(ctx) {
   } catch (_) { /* resume() bleibt der primäre Freigabeweg */ }
 }
 
-/** Muss innerhalb einer Berührung aufgerufen werden. */
+// Ältere iPhones/iPads (vor iOS 17, ohne navigator.audioSession): Web Audio folgt dort dem
+// Stummschalter. Ein einmal in einer Berührung abgespieltes, stilles <audio> stellt die
+// Sitzung auf Wiedergabe um. Auf neueren Geräten und Android wird das nicht gebraucht.
+let htmlUnlock = 'nicht nötig';
+function silentWavUrl() {
+  const n = 400, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function htmlAudioUnlock() {
+  if (navigator.audioSession || !isAppleTouch() || htmlUnlock === 'ok' || htmlUnlock === 'läuft') return;
+  try {
+    const el = new Audio(silentWavUrl());
+    el.setAttribute('playsinline', '');
+    htmlUnlock = 'läuft';
+    const p = el.play();
+    if (p && p.then) p.then(() => { htmlUnlock = 'ok'; logAudio('Stilles <audio> freigegeben'); }, err => { htmlUnlock = 'abgelehnt'; logAudio('Stilles <audio> abgelehnt: ' + err); });
+  } catch (err) { htmlUnlock = 'Fehler'; }
+}
+
+/** Legt die Klang-Engine an (in einer Berührung aufrufen). Gibt den Kontext oder null zurück. */
 export function initAudio() {
   if (A.ctx) return A.ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
+  if (!AC) { A.error = 'Web Audio wird von diesem Browser nicht unterstützt'; logAudio(A.error); return null; }
   playbackSession();
   let ctx;
   try {
-    ctx = new AC({ latencyHint: 'interactive' });
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (_) { ctx = new AC(); }
     A.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3.5;
     comp.attack.value = 0.004; comp.release.value = 0.25;
     A.master = ctx.createGain();
     A.master.gain.value = 0.9;
-    A.master.connect(comp).connect(ctx.destination);
+    A.master.connect(comp);
+    comp.connect(ctx.destination);
     A.reverb = ctx.createConvolver();
     A.reverb.buffer = makeImpulse(ctx);
     const revOut = ctx.createGain();
     revOut.gain.value = 0.55;
-    A.reverb.connect(revOut).connect(A.master);
+    A.reverb.connect(revOut);
+    revOut.connect(A.master);
     for (const name of ['music', 'sfx', 'voice', 'amb']) {
       const g = ctx.createGain();
       g.connect(A.master);
@@ -122,66 +176,105 @@ export function initAudio() {
     A.noise = makeNoise(ctx);
     applyVolumes(true);
     A.error = null;
+    A.generation++;
+    try { ctx.onstatechange = () => { if (ctx === A.ctx) logAudio('Zustand: ' + ctx.state); }; } catch (_) {}
+    logAudio(`Klang-Engine #${A.generation} angelegt (${ctx.sampleRate} Hz, ${ctx.state})`);
     resetWatch();
     unlockBuffer(ctx);
     resumeAudio(true);
     return ctx;
   } catch (err) {
     A.error = String(err);
-    disposeAudio();
+    logAudio('Anlegen fehlgeschlagen: ' + err);
+    disposeAudio('Fehler beim Anlegen');
     return null;
   }
 }
 
-/** Auch bei unterbrochenem Audio niemals auf ein bereits ausstehendes resume() warten:
- * bei Safari muss der Aufruf direkt im nächsten echten Touch-/Click-Ereignis erfolgen. */
+/** Gibt einen pausierten/unterbrochenen Kontext frei. gesture = echte Benutzeraktion. */
 export function resumeAudio(gesture = false) {
   const ctx = A.ctx;
   if (!ctx || document.hidden || ctx.state === 'closed') return;
   watchClock();
+  const stalled = performance.now() - lastProgress > 1500;
+  if (ctx.state === 'running' && !stalled) return; // läuft: nichts anfassen
   if (gesture) {
-    playbackSession();
-    if (ctx.state !== 'running' || performance.now() - lastProgress > 1500) {
-      if (!firstAttempt) firstAttempt = performance.now();
-      unlockBuffer(ctx);
-    }
+    if (!blockedSince) blockedSince = performance.now();
+    attempts++;
+    // Kein Ton läuft gerade: hier darf die Audio-Sitzung gefahrlos korrigiert werden.
+    if (ctx.state !== 'running') playbackSession();
+    unlockBuffer(ctx);
+    htmlAudioUnlock();
   }
-  if (ctx.state !== 'running' || (gesture && performance.now() - lastProgress > 1500)) {
-    try {
-      ctx.resume().then(() => { if (ctx === A.ctx) A.error = null; }).catch(err => {
-        if (ctx === A.ctx) A.error = String(err);
-      });
-    } catch (err) { A.error = String(err); }
-  }
+  try {
+    ctx.resume().then(() => { if (ctx === A.ctx) A.error = null; }).catch(err => {
+      if (ctx === A.ctx) { A.error = String(err); logAudio('Freigabe abgelehnt: ' + err); }
+    });
+  } catch (err) { A.error = String(err); }
 }
 
-// Nur nach erfolglosem Wiederanlauf und einem weiteren echten Tipp neu aufbauen;
-// keine Schleife im Hintergrund, kein dauerndes Erzeugen neuer AudioContexts.
+/** Muss der Kontext ersetzt werden? Nur in echten Benutzeraktionen fragen. */
 export function needsAudioRecovery() {
   if (!A.ctx || document.hidden) return false;
   if (A.ctx.state === 'closed') return true;
   watchClock();
   const t = performance.now();
-  return !!firstAttempt && t - firstAttempt > 2400 && t - lastProgress > 2400;
+  if (!blockedSince || attempts < 2) return false;
+  if (t - blockedSince < REBUILD_AFTER || t - lastProgress < REBUILD_AFTER) return false;
+  if (t - lastRebuild < REBUILD_GAP || A.autoRebuilds >= MAX_AUTO_REBUILDS) return false;
+  return true;
 }
 
-export function disposeAudio() {
+/** Schließt den Kontext. reason = Text fürs Protokoll; auto = automatische Erneuerung. */
+export function disposeAudio(reason = '', auto = false) {
   const old = A.ctx;
   A.ctx = null;
   A.bus = {};
   A.master = A.reverb = A.noise = A.musicDuck = A.musicFade = null;
   A.pluckCache.clear();
-  if (old && old.state !== 'closed') {
-    try { old.close().catch(() => {}); } catch (_) {}
+  if (old) {
+    lastRebuild = performance.now();
+    if (auto) A.autoRebuilds++;
+    logAudio(`Klang-Engine geschlossen${reason ? ' (' + reason + ')' : ''}`);
+    try { old.onstatechange = null; } catch (_) {}
+    if (old.state !== 'closed') { try { old.close().catch(() => {}); } catch (_) {} }
   }
   resetWatch();
 }
 
 export function audioStatus() {
   watchClock();
-  return { state: A.ctx?.state || 'not-initialized', clock: A.ctx?.currentTime || 0,
-    stalled: !!A.ctx && !document.hidden && performance.now() - lastProgress > 2400,
-    session: navigator.audioSession?.state || 'unknown', error: A.error, recoveries: A.recoveries };
+  const c = A.ctx;
+  return {
+    state: c?.state || 'not-initialized', clock: c?.currentTime || 0,
+    stalled: !!c && !document.hidden && performance.now() - lastProgress > 2400,
+    sinceProgressMs: c ? Math.round(performance.now() - lastProgress) : 0,
+    blockedAttempts: attempts,
+    sampleRate: c?.sampleRate || 0, baseLatency: c?.baseLatency ?? null, outputLatency: c?.outputLatency ?? null,
+    session: navigator.audioSession?.state || 'unknown', sessionType: navigator.audioSession?.type || 'nicht verfügbar',
+    htmlUnlock, error: A.error, recoveries: A.recoveries, autoRebuilds: A.autoRebuilds, generation: A.generation,
+    vol: { ...A.vol }, muted: { ...A.muted },
+  };
+}
+
+/** Misst den Pegel am Ausgang der Engine (für die Ton-Tests im Elternbereich). */
+export async function measureOutput(ms = 600, bus = null) {
+  const c = A.ctx;
+  if (!c || !A.master) return 0;
+  const an = c.createAnalyser();
+  an.fftSize = 2048;
+  const src = bus ? A.bus[bus] : A.master;
+  src.connect(an);
+  const d = new Float32Array(an.fftSize);
+  let peak = 0;
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms) {
+    await new Promise(r => setTimeout(r, 40));
+    an.getFloatTimeDomainData(d);
+    for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
+  }
+  try { src.disconnect(an); } catch (_) {}
+  return peak;
 }
 
 // Listener nur einmal installieren, nicht bei jedem Neuaufbau des Kontextes.
@@ -190,22 +283,27 @@ document.addEventListener('visibilitychange', () => {
   resetWatch();
   const ctx = A.ctx;
   if (document.hidden && ctx?.state === 'running') {
+    logAudio('App im Hintergrund – Ton pausiert');
     ctx.suspend().then(() => {
       if (A.ctx === ctx && !document.hidden) resumeAudio();
     }).catch(() => {});
-  } else if (!document.hidden) resumeAudio();
+  } else if (!document.hidden) { logAudio('App wieder sichtbar'); resumeAudio(); }
 });
 window.addEventListener('pageshow', foreground);
 window.addEventListener('focus', foreground);
 
 export function setVolumes(vol, muted) {
-  Object.assign(A.vol, vol || {});
-  Object.assign(A.muted, muted || {});
+  // Nur gültige Werte übernehmen: kaputte gespeicherte Werte dürfen die Engine nie stummschalten.
+  for (const k of ['music', 'sfx', 'voice']) {
+    const v = vol?.[k];
+    if (typeof v === 'number' && Number.isFinite(v)) A.vol[k] = Math.min(1, Math.max(0, v));
+    if (typeof muted?.[k] === 'boolean') A.muted[k] = muted[k];
+  }
   applyVolumes();
 }
 
 function applyVolumes(instant = false) {
-  if (!A.ctx) return;
+  if (!A.ctx || !A.bus.music) return;
   const t = A.ctx.currentTime;
   const set = (bus, v) => {
     const g = A.bus[bus].gain;

@@ -7,6 +7,28 @@ import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+
+// Prüfliste der Audiodateien für die Audio-Hilfe im Elternbereich: Größe + Kurz-Prüfsumme.
+// So lassen sich fehlende oder beschädigte Dateien auf dem Gerät erkennen.
+const audioFiles = [];
+const walkAudio = p => {
+  const full = join(ROOT, p);
+  if (statSync(full).isDirectory()) readdirSync(full).sort().forEach(f => walkAudio(join(p, f)));
+  else if (p.endsWith('.mp3')) audioFiles.push(p.split(sep).join('/'));
+};
+['audio/voice', 'audio/inst'].forEach(walkAudio);
+const manifest = Object.fromEntries(audioFiles.map(f => {
+  const buf = readFileSync(join(ROOT, f));
+  return [f, [buf.length, createHash('sha256').update(buf).digest('hex').slice(0, 16)]];
+}));
+const manifestSrc = `// AUTOMATISCH ERZEUGT von tools/build.mjs – nicht von Hand bearbeiten.
+// Audiodatei → [Bytes, SHA-256 (erste 16 Zeichen)]. Wird von der Audio-Hilfe genutzt.
+export const AUDIO_FILES = ${JSON.stringify(manifest).replace(/\],"/g, '],\n"')};
+`;
+const manifestPath = join(ROOT, 'src/core/audio-manifest.js');
+const manifestStale = (() => { try { return readFileSync(manifestPath, 'utf8') !== manifestSrc; } catch { return true; } })();
+if (!process.argv.includes('--check')) writeFileSync(manifestPath, manifestSrc);
+else if (manifestStale) { console.error('src/core/audio-manifest.js ist veraltet – bitte "node tools/build.mjs" ausführen.'); process.exit(1); }
 const INCLUDE = ['index.html', 'manifest.webmanifest', 'styles', 'src', 'audio/voice', 'audio/inst', 'icons'];
 const files = [];
 const walk = p => {
@@ -38,7 +60,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // Reparatur aus der Audio-Hilfe: frische Kopie direkt vom Server, am Cache vorbei.
+  if (url.searchParams.has('tupfel-fresh')) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

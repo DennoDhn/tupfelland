@@ -525,3 +525,54 @@ Die neue Geschichte „Tupf und der verlorene Tupfen“ hat 23 Seiten. Jede Seit
 | `tupfen_22` | Ganz zum Schluss kommt noch jemand angekrochen. Es ist Lotte, die Schnecke. Bin ich zu spät?, fragt sie. Nein, rufen alle. Du kommst genau richtig! Denn jetzt geht der Mond auf. Rund und hell. Fast wie ein großer Tupfen. Und alle schauen zusammen in den Himmel. |
 | `tupfen_23` | Es wird Nacht in Tupfelland. Am Himmel blinkt der kleine Stern, als wollte er Hallo sagen. Pieks kuschelt sich in ein weiches Blätterbett vor Tupfs Häuschen. Er ist müde, aber glücklich. Gute Nacht, Pieks. Gute Nacht, Tupf. Ein Tupfen kann verloren gehen. Aber ein Freund, der bleibt. |
 | `tb_kueken2` | Komm, ich zeig dir, wie es geht! |
+
+## Audio-Freigabe, Fehlerbehebung und Audio-Hilfe (Version 2.1.1)
+
+### Was nach dem Update auf 2.1 kaputt war – und warum
+
+**1. Die Schalter im Elternbereich reagierten auf iPad/iPhone nicht (bestätigt).**
+Jeder Schalter ist eine unsichtbare Checkbox über einer gezeichneten Pille. Chromium (Android, Desktop) zieht die Checkbox mit `inset: 0` auf die volle Größe von 58 × 34 px. **WebKit (Safari, jede iPadOS-/iOS-App) lässt sie bei ihrer Eigengröße von 12 × 12 px oben links.** Ein Tipp auf den sichtbaren Schalter traf daher ins Leere. Gemessen wurde das in der CI mit Playwright-WebKit: Checkbox 12 × 12, Treffer auf `SPAN.p-toggle`, Zustand vor und nach dem Tipp gleich. In Chromium war die Checkbox 58 × 34 groß und schaltete um. Betroffen waren **alle** Schalter des Elternbereichs auf Apple-Geräten, vermutlich schon seit Version 1. Aufgefallen ist es nicht, weil die automatischen Tests nie einen Schalter in seiner sichtbaren Mitte angetippt haben.
+*Behebung:* ausdrückliche Größe (`width/height: 100%`, `appearance: none`) in `styles/app.css`. Der neue Test `tests/audio-center.mjs` tippt jeden Ton-Schalter in seiner sichtbaren Mitte an, in Chromium **und** WebKit.
+
+**2. Kein Ton auf dem iPad (Ursache auf dem Gerät nicht bestätigt, Kandidaten alle behoben).**
+Version 2.1 hat die Ton-Startlogik nicht verändert (`audio.js`, `main.js`, `voice.js` und `samples.js` sind identisch mit dem Hotfix 2.0.1). Der Vergleich mit dem Hotfix zeigt aber Schwachstellen, die auf einem iPad zu dauerhafter Stille führen können. Sie wurden erst mit dem großen 2.1-Update und einem Neustart der App wirksam:
+
+| Schwachstelle (2.0.1 bis 2.1.0) | Folge | Änderung in 2.1.1 |
+|---|---|---|
+| Ein mit dem Schalter stummgeschalteter Kanal ließ sich auf dem iPad nicht wieder einschalten (siehe 1). Ein Fehltipp genügte, denn die 12 px große Fläche oben links war tatsächlich aktiv. | Musik, Geräusche oder Sprache bleiben dauerhaft stumm, **nur auf diesem Gerät**. Das Smartphone hat eigene Einstellungen. | Schalter repariert. „Automatisch reparieren“ schaltet den Ton wieder ein, wenn alle drei Kanäle aus sind. Die Audio-Hilfe zeigt stumme Kanäle an. |
+| Gespeicherte Lautstärken wurden ungeprüft übernommen (`null`, Text, `NaN` aus älteren oder abgebrochenen Speicherständen). | Der Pegel in Web Audio wird `NaN` oder 0, und der Kanal bleibt still. | `sanitizeAudio()` beim Laden: nur ungültige Ton-Werte werden ersetzt und gespeichert, alles andere bleibt. Zusätzlich nimmt `setVolumes()` nur gültige Zahlen an. |
+| Die Engine wurde bereits in `pointerdown` verworfen und neu angelegt. iOS/iPadOS und Android werten `pointerdown` bei Fingerberührung **nicht** als Aktion, die Ton freigeben darf. | Die neue Engine startet blockiert. Laufende Sprache und Musik werden dabei abgebrochen. | Verworfen und neu angelegt wird nur noch in `pointerup`, `touchend`, `click` und `keydown`. |
+| „Eingefrorene Uhr“ führte nach 2,4 s zum Neuaufbau, ohne Mindestabstand und ohne Obergrenze. | Möglich ist eine Schleife, die alle paar Berührungen den Ton abreißt. | Neuaufbau erst nach ≥ 2 echten Freigabeversuchen und > 3 s Stillstand, höchstens alle 15 s und höchstens dreimal je Sitzung. |
+| `navigator.audioSession.type` wurde bei **jeder** Berührung neu gesetzt, auch während Ton lief. | Unter iPadOS kann das die Audio-Sitzung umkonfigurieren oder unterbrechen. | Die Sitzung wird vor dem Anlegen gesetzt und danach nur, wenn gerade kein Ton läuft und der Wert abweicht. |
+| „Ton testen“ im Elternbereich hat die Engine jedes Mal neu aufgebaut. | Unnötige Neustarts, und ausgerechnet der Test konnte den Ton kurz zerstören. | „Ton testen“ gibt nur frei. Der Neuaufbau ist ein eigener, beschrifteter Schritt in der Audio-Hilfe. |
+| Nach einem Update übernahm der neue Service Worker sofort (`skipWaiting` + `clients.claim`). Eine laufende Seite konnte dann alte und neue Programmteile mischen. Eine installierte iPad-App startet selten neu und fragte nie nach Updates. | Ein uneinheitlicher Stand bis zum nächsten echten Neustart. | Bei `controllerchange` lädt die Seite einmal neu, aber nur im Hintergrund oder auf Start/Karte, nie mitten im Spiel. Beim Zurückkehren (höchstens alle 30 min) wird `registration.update()` aufgerufen. |
+| Auf iPads ohne `navigator.audioSession` (vor iPadOS 17) folgt Web Audio dem Stummschalter. | Mit aktivem Stummschalter bleibt Tupfelland lautlos. | Einmal wird ein stiller `<audio>`-Ton in einer Berührung abgespielt. Die Audio-Hilfe weist auf den Stummschalter hin. |
+
+Welche dieser Ursachen auf dem iPad der Familie tatsächlich gegriffen hat, ließ sich ohne Gerät nicht feststellen. Der **Diagnosebericht** der Audio-Hilfe zeigt es: Engine-Zustand, Neustarts, gespeicherte Stummschaltung, beim Laden reparierte Werte, Protokoll.
+
+### Regeln für künftige Änderungen (bitte einhalten)
+
+1. **Ton nur in echten Aktionen freigeben** (`pointerup`, `touchend`, `click`, `keydown`). In `pointerdown` darf die Engine höchstens angelegt, nie ersetzt werden.
+2. **Es gibt genau einen AudioContext.** Ersetzt wird er nur über `rebuildAudio()` in `main.js`. Das Ersetzen ist begrenzt, und `audio.js` erzwingt diese Grenze.
+3. **Die Audio-Sitzung nie während laufender Wiedergabe ändern.**
+4. **Jede neue gespeicherte Ton-Einstellung** in `DEFAULTS` **und** in `sanitizeAudio()` aufnehmen.
+5. **Jeder neue Schalter** nutzt `toggle()` aus `parents.js` (die WebKit-feste CSS) und wird in `tests/audio-center.mjs` per Tipp in die sichtbare Mitte geprüft.
+6. **Nach jeder Dateiänderung** `npm run build` ausführen. Das erzeugt `sw.js` **und** die Prüfliste `src/core/audio-manifest.js` neu. `npm test` bricht ab, wenn eins davon veraltet ist.
+7. CI (`.github/workflows/pages.yml`) führt alle Tests in **Chromium und WebKit** aus. Ein Merge nach `main` erfolgt nur, wenn beide grün sind.
+
+### Audio-Hilfe im Elternbereich
+
+Zu finden unter Elternbereich → Klang → **Audio-Hilfe – Öffnen**.
+
+- **Statusanzeige** (grün, gelb oder rot) in Alltagssprache. Darunter die einzelnen Befunde: Klang-Engine, Lautstärken, gespeicherte Einstellungen, Audio-Sitzung/Stummschalter, Offline-Speicher, Audiodateien.
+- **Ton-Tests** für Sprache, Musik, Instrumente (Klavier-Aufnahmen) und Geräusche. Jeder spielt einen kurzen Klang und **misst das Signal in der Klang-Engine** (Analyser am jeweiligen Kanal). Ob es aus dem Lautsprecher kommt, kann nur ein Mensch hören; das steht auch im Ergebnis.
+- **Ton freigeben** weckt eine pausierte, blockierte oder vom System unterbrochene Engine (`resume()` in der Berührung).
+- **Klang-Engine neu starten** baut die Engine komplett neu auf und startet danach Musik und Atmosphäre der aktuellen Szene.
+- **Einstellungen reparieren** ersetzt nur ungültige Ton-Werte. Sind alle Kanäle aus, werden sie wieder eingeschaltet.
+- **Ton-Einstellungen zurücksetzen** setzt nur Lautstärken und Stummschaltung zurück (mit Rückfrage).
+- **Audiodateien prüfen** prüft alle 514 Sprach- und Instrumentendateien gegen die Prüfliste (Größe, MP3-Kopf, SHA-256) und meldet, ob sie offline gespeichert sind.
+- **Fehlerhafte Dateien ersetzen** lädt die Dateien frisch vom Server, am Service-Worker-Cache vorbei (`?tupfel-fresh`). Erst nach erfolgreicher Prüfung wird die Kopie in den Offline-Speicher gelegt.
+- **Automatisch reparieren** führt alles nacheinander aus: Einstellungen, Engine (Neuaufbau oder Freigabe noch innerhalb des Tipps), Service-Worker-Update, Dateiprüfung und -ersatz, Probeton mit Messung.
+- **Technischer Bericht** zum Kopieren. Er enthält Version, Cache-Name, App- oder Browser-Modus, Gerätekennung (User-Agent), Engine-Daten, Einstellungen, Dateien, Tests und Protokoll. Er enthält keine Spielstände, Namen oder Adressen.
+
+**Was die Audio-Hilfe nie tut:** Spielstände, Lesezeichen der Bücher, Bilder, Entwicklungsstufen oder andere Einstellungen löschen oder ändern. Sie leert auch nie den Offline-Speicher; sie ergänzt ihn nur oder ersetzt eine nachweislich beschädigte Datei durch eine geprüfte Kopie.
