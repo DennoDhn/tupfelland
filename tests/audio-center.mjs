@@ -74,8 +74,10 @@ async function run(label, { sw }) {
 
   // Erste Berührung startet die Engine
   await page.touchscreen.tap(590, 600);
-  await page.waitForTimeout(400);
-  check((await engineState(page)).state === 'running', 'Engine läuft nach erster Berührung');
+  // Ein frisch gestarteter Browser braucht für den allerersten Audio-Start mitunter länger.
+  const firstOk = await page.waitForFunction(async () => (await import('./src/core/audio.js')).audio.ctx?.state === 'running', null, { timeout: 4000, polling: 100 }).then(() => true, () => false);
+  if (!firstOk) console.log('  Diagnose:', JSON.stringify(await page.evaluate(async () => { const m = await import('./src/core/audio.js'); return { status: m.audioStatus(), log: m.audioLog() }; })));
+  check(firstOk, 'Engine läuft nach erster Berührung');
   await page.waitForFunction(() => !window.__tupfelland.app.busy && window.__tupfelland.app.current?.name === 'map', null, { timeout: 8000 }).catch(() => {});
 
   await openParents(page);
